@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CDSS untuk memeriksa keamanan resep terhadap kondisi pasien menggunakan ontologi OWL dan 8 aturan klinis.">
+  <meta name="theme-color" content="#0f766e">
+  <title>CDSS — Pemeriksaan Keamanan Resep</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="fixtures.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    <strong>Mode demo UI.</strong>
+    Respons berasal dari data contoh statis di frontend, bukan dari ontologi atau backend.
+    Jalankan backend dan buka halaman tanpa <code>?demo=1</code> untuk evaluasi sebenarnya.
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#check" aria-label="CDSS, kembali ke pemeriksaan resep">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" role="img" focusable="false">
+          <path d="M12 3.2 5.5 6v5.1c0 4.2 2.7 7.9 6.5 9.7 3.8-1.8 6.5-5.5 6.5-9.7V6L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M12 8.2v6.1M9 11.2h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>CDSS</strong>
+        <small>Clinical Decision Support</small>
+      </span>
+    </a>
+
+    <nav class="tabs" role="tablist" aria-label="Navigasi utama">
+      <button class="tab is-active" id="tab-check" role="tab" type="button"
+              aria-selected="true" aria-controls="panel-check" data-tab="check">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 9h6M9 13h6M9 17h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Pemeriksaan
+      </button>
+      <button class="tab" id="tab-knowledge" role="tab" type="button"
+              aria-selected="false" aria-controls="panel-knowledge" data-tab="knowledge" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Knowledge
+      </button>
+    </nav>
+
+    <div class="api-state" id="apiStatus" data-mode="loading" role="status" aria-live="polite">
+      <span class="api-dot" aria-hidden="true"></span>
+      <span class="api-text" id="apiStatusText">Menghubungkan…</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== CHECK ============================== -->
+    <section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+      <div class="page-head">
+        <p class="eyebrow">Pemeriksaan resep berbasis ontologi</p>
+        <h1>Periksa keamanan resep pasien</h1>
+        <p class="lede">
+          Masukkan kondisi, obat, dan laboratorium. Sistem menjalankan 8 aturan klinis
+          terhadap ontologi OWL lalu mengembalikan status <strong>UNSAFE</strong>,
+          <strong>CAUTION</strong>, atau <strong>SAFE</strong>.
+        </p>
+      </div>
+
+      <div class="demo-patients" id="demoPatients">
+        <span class="demo-patients-label">Muat cepat pasien demo</span>
+        <div class="demo-patients-list" id="demoPatientList"></div>
+        <p class="demo-patients-hint" id="demoPatientHint" role="status" hidden></p>
+      </div>
+
+      <div class="demo-scenarios" id="demoScenarios" hidden>
+        <span class="demo-scenarios-label">Skenario demo</span>
+        <div class="demo-scenarios-list" id="demoScenarioList"></div>
+      </div>
+
+      <div class="workspace">
+        <form class="card form-card" id="rxForm" novalidate>
+          <div class="card-head">
+            <div>
+              <h2>Data pemeriksaan</h2>
+              <p>Isi yang diketahui. Lab kosong dikirim sebagai <code>null</code>, bukan 0.</p>
+            </div>
+            <span class="step-badge">1 / 2</span>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <fieldset class="field-group">
+            <legend>Kondisi pasien <span class="optional">opsional</span></legend>
+            <p class="field-help" id="conditionsHelp">Ketik lalu tekan Enter, atau pilih dari katalog.</p>
+            <div class="token-field" data-kind="conditions">
+              <div class="token-list" id="conditionsTokens" aria-live="polite"></div>
+              <div class="token-entry">
+                <input class="token-input" id="conditionsInput" type="text"
+                       list="conditionsList" autocomplete="off" spellcheck="false"
+                       placeholder="mis. CKD" aria-describedby="conditionsHelp conditionsError">
+                <button class="btn btn-quiet btn-add" type="button" data-add="conditions">Tambah</button>
+              </div>
+              <datalist id="conditionsList"></datalist>
+              <p class="token-error" id="conditionsError" role="alert" hidden></p>
+              <details class="catalog-peek">
+                <summary>Pilih dari katalog kondisi</summary>
+                <div class="chip-cloud" id="conditionsCatalog"></div>
+              </details>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Laboratorium</legend>
+            <div class="lab-grid">
+              <div class="field">
+                <label for="egfrInput">eGFR <span class="unit">mL/min/1.73 m²</span></label>
+                <input id="egfrInput" name="egfr" type="text" inputmode="decimal"
+                       autocomplete="off" placeholder="mis. 22 atau kosong"
+                       aria-describedby="egfrHelp">
+                <p class="field-help" id="egfrHelp">Kosongkan bila tidak diukur.</p>
+              </div>
+              <div class="field">
+                <label for="altInput">ALT <span class="unit">U/L</span></label>
+                <input id="altInput" name="alt" type="text" inputmode="decimal"
+                       autocomplete="off" placeholder="mis. 130 atau kosong"
+                       aria-describedby="altHelp">
+                <p class="field-help" id="altHelp">Kosongkan bila tidak diukur.</p>
+              </div>
+            </div>
+            <p class="field-help">Gunakan titik atau koma sebagai desimal. Nilai negatif ditolak.</p>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Obat yang diresepkan <span class="required">wajib</span></legend>
+            <p class="field-help" id="drugsHelp">Minimal satu obat. Tekan Enter untuk menambahkan.</p>
+            <div class="token-field" data-kind="drugs">
+              <div class="token-list" id="drugsTokens" aria-live="polite"></div>
+              <div class="token-entry">
+                <input class="token-input" id="drugsInput" type="text"
+                       list="drugsList" autocomplete="off" spellcheck="false"
+                       placeholder="mis. Metformin" aria-describedby="drugsHelp drugsError">
+                <button class="btn btn-quiet btn-add" type="button" data-add="drugs">Tambah</button>
+              </div>
+              <datalist id="drugsList"></datalist>
+              <p class="token-error" id="drugsError" role="alert" hidden></p>
+              <details class="catalog-peek">
+                <summary>Pilih dari katalog obat</summary>
+                <div class="chip-cloud" id="drugsCatalog"></div>
+              </details>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="submitBtn" type="submit">
+              <span class="btn-label">Periksa resep</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+          </div>
+          <p class="kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk memeriksa dari mana saja di form.</p>
+        </form>
+
+        <section class="result" id="result" aria-live="polite" aria-busy="false">
+          <div class="empty-state">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <path d="M32 7 14 14v13c0 11 7.2 20.7 18 25 10.8-4.3 18-14 18-25V14L32 7Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M24 32.5 29 38l11-12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2>Hasil akan muncul di sini</h2>
+            <p>Setelah diperiksa, panel ini menampilkan status resep, alert per aturan, data yang hilang, dan simulasi alternatif.</p>
+            <ol class="empty-steps">
+              <li><span>1</span> Pilih kondisi dan obat</li>
+              <li><span>2</span> Isi lab bila tersedia</li>
+              <li><span>3</span> Tekan <strong>Periksa resep</strong></li>
+            </ol>
+          </div>
+        </section>
+      </div>
+
+      <p class="disclaimer">
+        Prototipe akademik. Hasil dihasilkan otomatis dari aturan klinis dan ontologi;
+        keputusan akhir tetap pada klinisi.
+      </p>
+    </section>
+
+    <!-- ============================ KNOWLEDGE ============================ -->
+    <section class="panel" id="panel-knowledge" role="tabpanel" aria-labelledby="tab-knowledge" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Basis pengetahuan</p>
+        <h1>Aturan, katalog, dan SPARQL</h1>
+        <p class="lede">
+          Lihat 8 aturan klinis, kosakata ontologi yang tersedia, dan jalankan query
+          baca-saja ke store <code>rdflib</code>.
+        </p>
+      </div>
+
+      <div class="knowledge-grid">
+        <section class="card knowledge-card knowledge-card--wide">
+          <div class="card-head">
+            <div>
+              <h2>Aturan klinis R1–R8</h2>
+              <p>Sumber kebenaran: <code>GET /api/rules</code>.</p>
+            </div>
+            <button class="btn btn-quiet" id="reloadRulesBtn" type="button">Muat ulang</button>
+          </div>
+          <div id="rulesStatus" class="inline-status" role="status">Memuat aturan…</div>
+          <div id="rulesContent" class="rules-content"></div>
+        </section>
+
+        <section class="card knowledge-card">
+          <div class="card-head">
+            <div>
+              <h2>Katalog</h2>
+              <p>20 obat dan 7 kondisi (sesuai ontologi).</p>
+            </div>
+          </div>
+          <div id="knowledgeCatalog"></div>
+        </section>
+
+        <section class="card knowledge-card">
+          <div class="card-head">
+            <div>
+              <h2>Query SPARQL</h2>
+              <p>Hanya baca. Query <code>INSERT</code>/<code>DELETE</code> ditolak backend.</p>
+            </div>
+          </div>
+          <div class="sparql-samples" id="sparqlSamples"></div>
+          <label class="sr-only" for="sparqlQuery">Query SPARQL</label>
+          <textarea id="sparqlQuery" class="code-input" rows="10" spellcheck="false"
+                    placeholder="PREFIX : &lt;http://www.semanticweb.org/cdss/ontology#&gt;&#10;SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 25"></textarea>
+          <div class="sparql-actions">
+            <button class="btn btn-primary btn-small" id="runSparqlBtn" type="button">Jalankan query</button>
+            <span class="inline-status" id="sparqlStatus" role="status"></span>
+          </div>
+          <div class="sparql-output" id="sparqlOutput"></div>
+        </section>
+      </div>
+
+      <p class="disclaimer">
+        Namespace: <code>http://www.semanticweb.org/cdss/ontology#</code>.
+        Tulis <code>PREFIX :</code> sendiri; UI tidak menyisipkannya otomatis.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>CDSS</strong> · Kelompok Lima · Ontologi OWL 2 + 8 aturan klinis</p>
+    <p>Prototipe akademik, bukan pengganti penilaian klinis.</p>
+  </footer>
+
+  <noscript>
+    <div class="noscript">Aplikasi ini memerlukan JavaScript untuk mengirim pemeriksaan ke API.</div>
+  </noscript>
+</body>
+</html>

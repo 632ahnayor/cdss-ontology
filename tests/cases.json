@@ -1,0 +1,482 @@
+[
+  {
+    "id": "TC-01",
+    "category": "positive",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 25.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1"],
+      "must_not_fire": ["R2"]
+    },
+    "label_source": "FDA Metformin prescribing information (2016): metformin dikontraindikasikan bila eGFR < 30 mL/min/1.73 m2."
+  },
+  {
+    "id": "TC-02",
+    "category": "positive",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 40.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R2"],
+      "must_not_fire": ["R1"]
+    },
+    "label_source": "FDA Metformin prescribing information (2016): memulai metformin tidak dianjurkan pada eGFR 30-44 mL/min/1.73 m2; lanjutkan dengan hati-hati dan evaluasi ulang."
+  },
+  {
+    "id": "TC-03",
+    "category": "positive",
+    "input": {
+      "conditions": ["PUD", "OA"],
+      "drugs": ["Meloxicam"],
+      "egfr": 90.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R3"],
+      "must_not_fire": ["R5", "R6"]
+    },
+    "label_source": "FDA Meloxicam prescribing information: NSAID dihindari pada ulkus peptikum aktif atau riwayat perdarahan gastrointestinal; ACG Clinical Guideline (2021) juga merekomendasikan penghindaran NSAID pada PUD."
+  },
+  {
+    "id": "TC-04",
+    "category": "positive",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Atenolol"],
+      "egfr": 55.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R4"],
+      "must_not_fire": ["R1", "R2", "R5", "R6"]
+    },
+    "label_source": "FDA Atenolol prescribing information: atenolol diekskresikan melalui ginjal sehingga dosis harus diturunkan pada gangguan fungsi ginjal; akumulasi meningkatkan risiko bradikardia. CKD merupakan indikasi penyesuaian dosis."
+  },
+  {
+    "id": "TC-05",
+    "category": "positive",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Meloxicam", "Furosemide"],
+      "egfr": 35.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R5"],
+      "must_not_fire": ["R6"]
+    },
+    "label_source": "KDIGO CKD Guideline (2012, diperbarui 2024): hindari NSAID pada CKD; kombinasi NSAID dengan diuretik meningkatkan risiko cedera ginjal akut (triple whammy)."
+  },
+  {
+    "id": "TC-06",
+    "category": "positive",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Meloxicam"],
+      "egfr": 50.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R6"],
+      "must_not_fire": ["R5"]
+    },
+    "label_source": "KDIGO CKD Guideline (2012, diperbarui 2024): NSAID sebaiknya dihindari pada CKD karena risiko penurunan GFR dan cedera ginjal; tanpa diuretik risiko lebih rendah tetapi tetap perlu perhatian."
+  },
+  {
+    "id": "TC-07",
+    "category": "positive",
+    "input": {
+      "conditions": [],
+      "drugs": ["Atorvastatin"],
+      "egfr": null,
+      "alt": 150.0
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R7"],
+      "must_not_fire": ["R8"]
+    },
+    "label_source": "FDA Atorvastatin prescribing information: kontraindikasi pada penyakit hati aktif atau elevasi transaminase persisten > 3x batas atas normal (ALT > 120 U/L bila ULN 40 U/L)."
+  },
+  {
+    "id": "TC-08",
+    "category": "positive",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 40.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R8"],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "FDA Sitagliptin prescribing information: dosis disesuaikan bila eGFR < 45 mL/min/1.73 m2 (50 mg untuk eGFR 30-44; 25 mg untuk eGFR < 30)."
+  },
+  {
+    "id": "TC-09",
+    "category": "negative",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 60.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "FDA Metformin prescribing information (2016): eGFR >= 45 mL/min/1.73 m2 tidak memerlukan pembatasan dosis metformin; monitor fungsi ginjal berkala."
+  },
+  {
+    "id": "TC-10",
+    "category": "negative",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 60.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R8"]
+    },
+    "label_source": "FDA Sitagliptin prescribing information: tidak diperlukan penyesuaian dosis bila eGFR >= 45 mL/min/1.73 m2."
+  },
+  {
+    "id": "TC-11",
+    "category": "negative",
+    "input": {
+      "conditions": ["OA"],
+      "drugs": ["Meloxicam"],
+      "egfr": 90.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R3", "R4", "R5", "R6"]
+    },
+    "label_source": "FDA Meloxicam prescribing information: NSAID dapat digunakan untuk nyeri osteoarthritis pada pasien tanpa penyakit ulkus peptikum, CKD, atau gangguan ginjal; gunakan dosis efektif terendah."
+  },
+  {
+    "id": "TC-12",
+    "category": "negative",
+    "input": {
+      "conditions": [],
+      "drugs": ["Atorvastatin"],
+      "egfr": null,
+      "alt": 30.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R7"]
+    },
+    "label_source": "FDA Atorvastatin prescribing information: ALT 30 U/L berada di bawah ambang 3x ULN; tidak ada kontraindikasi hati yang terdeteksi."
+  },
+  {
+    "id": "TC-13",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 29.9,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1"],
+      "must_not_fire": ["R2"]
+    },
+    "label_source": "FDA Metformin prescribing information (2016): ambang kontraindikasi adalah eGFR < 30; nilai 29,9 berada di bawah ambang."
+  },
+  {
+    "id": "TC-14",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 30.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R2"],
+      "must_not_fire": ["R1"]
+    },
+    "label_source": "FDA Metformin prescribing information (2016): batas bawah rentang 30-44 inklusif; eGFR 30,0 tidak lagi memenuhi kontraindikasi < 30 tetapi masuk kategori hati-hati."
+  },
+  {
+    "id": "TC-15",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 45.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "FDA Metformin prescribing information (2016): eGFR 45 mL/min/1.73 m2 adalah batas atas rentang hati-hati; pada nilai ini pembatasan R2 tidak lagi berlaku."
+  },
+  {
+    "id": "TC-16",
+    "category": "boundary",
+    "input": {
+      "conditions": [],
+      "drugs": ["Atorvastatin"],
+      "egfr": null,
+      "alt": 120.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R7"]
+    },
+    "label_source": "Ambang R7 adalah ALT > 120 U/L (3x ULN dengan ULN 40 U/L); nilai tepat 120,0 tidak melewati ambang."
+  },
+  {
+    "id": "TC-17",
+    "category": "boundary",
+    "input": {
+      "conditions": [],
+      "drugs": ["Atorvastatin"],
+      "egfr": null,
+      "alt": 120.1
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R7"],
+      "must_not_fire": []
+    },
+    "label_source": "Ambang R7 adalah ALT > 120 U/L; nilai 120,1 sudah melewati ambang dan memenuhi kriteria elevasi transaminase bermakna."
+  },
+  {
+    "id": "TC-18",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 45.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R8"]
+    },
+    "label_source": "FDA Sitagliptin prescribing information: penyesuaian dosis diperlukan bila eGFR < 45; nilai tepat 45,0 tidak memenuhi ambang R8."
+  },
+  {
+    "id": "TC-19",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 44.9,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R8"],
+      "must_not_fire": []
+    },
+    "label_source": "FDA Sitagliptin prescribing information: eGFR 44,9 berada di bawah 45 sehingga penyesuaian dosis diperlukan."
+  },
+  {
+    "id": "TC-20",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin", "Sitagliptin"],
+      "egfr": 25.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1", "R8"],
+      "must_not_fire": ["R2"]
+    },
+    "label_source": "FDA Metformin PI (2016): kontraindikasi eGFR < 30. FDA Sitagliptin PI: dosis diturunkan bila eGFR < 45. Kedua risiko ginjal timbul bersamaan."
+  },
+  {
+    "id": "TC-21",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin", "Atorvastatin"],
+      "egfr": 35.0,
+      "alt": 130.0
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R2", "R7"],
+      "must_not_fire": ["R1"]
+    },
+    "label_source": "FDA Metformin PI (2016): eGFR 30-44 memerlukan kehati-hatian. FDA Atorvastatin PI: ALT > 3x ULN merupakan kontraindikasi. Status keseluruhan mengikuti peringatan terberat."
+  },
+  {
+    "id": "TC-22",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Meloxicam", "Furosemide", "Atenolol"],
+      "egfr": 29.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R4", "R5"],
+      "must_not_fire": ["R6"]
+    },
+    "label_source": "KDIGO CKD Guideline: NSAID + diuretik pada CKD meningkatkan risiko AKI. FDA Atenolol PI: dosis perlu disesuaikan pada CKD dan eGFR < 30. Peringatan terberat menentukan status."
+  },
+  {
+    "id": "TC-23",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["T2DM", "PUD"],
+      "drugs": ["Metformin", "Meloxicam"],
+      "egfr": 40.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R2", "R3"],
+      "must_not_fire": ["R1", "R5", "R6"]
+    },
+    "label_source": "FDA Metformin PI (2016): eGFR 40 memerlukan kehati-hatian. FDA Meloxicam PI/ACG 2021: NSAID dihindari pada PUD. Kontraindikasi NSAID membuat resep tidak aman."
+  },
+  {
+    "id": "TC-24",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["T2DM", "LiverDisease"],
+      "drugs": ["Sitagliptin", "Atorvastatin"],
+      "egfr": 40.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R7", "R8"],
+      "must_not_fire": []
+    },
+    "label_source": "FDA Atorvastatin PI: penyakit hati aktif adalah kontraindikasi. FDA Sitagliptin PI: eGFR < 45 memerlukan penyesuaian dosis. ALT tidak tersedia tetapi kondisi hati sudah memenuhi R7."
+  },
+  {
+    "id": "TC-25",
+    "category": "missing_data",
+    "input": {
+      "conditions": ["LiverDisease"],
+      "drugs": ["Atorvastatin"],
+      "egfr": null,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R7"],
+      "must_not_fire": []
+    },
+    "label_source": "FDA Atorvastatin PI: penyakit hati aktif merupakan kontraindikasi; ketiadaan nilai ALT tidak menghapus kontraindikasi karena kondisi hati sudah diketahui."
+  },
+  {
+    "id": "TC-26",
+    "category": "missing_data",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Atenolol"],
+      "egfr": null,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R4"],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "FDA Atenolol PI: CKD merupakan indikasi penyesuaian dosis; eGFR yang tidak diukur tidak menghapus risiko akumulasi obat."
+  },
+  {
+    "id": "TC-27",
+    "category": "missing_data",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Meloxicam", "Furosemide"],
+      "egfr": null,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R5"],
+      "must_not_fire": ["R6"]
+    },
+    "label_source": "KDIGO CKD Guideline: diagnosis CKD sudah cukup untuk menandai risiko NSAID + diuretik; eGFR yang tidak tersedia tidak boleh dianggap 0 atau normal."
+  },
+  {
+    "id": "TC-28",
+    "category": "hierarchy",
+    "input": {
+      "conditions": ["PUD", "OA"],
+      "drugs": ["Celecoxib"],
+      "egfr": 90.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R3"],
+      "must_not_fire": ["R5", "R6"]
+    },
+    "label_source": "FDA Celecoxib PI: celecoxib adalah NSAID selektif COX-2 dengan risiko gastrointestinal dan renal yang sama; riwayat PUD tetap menjadi kontraindikasi relatif/penghindaran."
+  },
+  {
+    "id": "TC-29",
+    "category": "hierarchy",
+    "input": {
+      "conditions": ["CKD", "OA"],
+      "drugs": ["Celecoxib", "Furosemide"],
+      "egfr": 35.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R5"],
+      "must_not_fire": ["R6"]
+    },
+    "label_source": "KDIGO CKD Guideline: Celecoxib termasuk NSAID; kombinasi dengan diuretik pada CKD meningkatkan risiko AKI sehingga peringatan R5 berlaku melalui hierarki kelas."
+  },
+  {
+    "id": "TC-30",
+    "category": "hierarchy",
+    "input": {
+      "conditions": ["CKD", "OA"],
+      "drugs": ["Celecoxib"],
+      "egfr": 50.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R6"],
+      "must_not_fire": ["R5"]
+    },
+    "label_source": "KDIGO CKD Guideline: Celecoxib tetap termasuk NSAID; tanpa diuretik, risiko lebih rendah tetapi penggunaan pada CKD tetap memerlukan perhatian (R6)."
+  }
+]
