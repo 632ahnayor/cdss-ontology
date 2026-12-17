@@ -1,8 +1,8 @@
 # Kontrak Backend CDSS
 
-Backend membaca ontologi `ontology/cdss.ttl` melalui rdflib. Endpoint
-`POST /api/evaluate` saat ini adalah respons dummy; mesin aturan asli akan
-ditambahkan pada tugas berikutnya.
+Backend membaca ontologi `ontology/cdss.ttl` melalui rdflib. Mesin
+SPARQL UPDATE adalah default. Mode dummy tetap tersedia dengan
+`CDSS_DUMMY=1`.
 
 ## POST /api/evaluate
 
@@ -88,6 +88,7 @@ SAFE tetapi missing data tidak kosong, status memakai konstanta
 
 Setiap respons dummy memiliki `X-CDSS-Dummy: true`. Input valid yang tidak
 cocok skenario juga memiliki `X-CDSS-Dummy-Match: unmatched`.
+Mode sungguhan tidak mengirim header tersebut.
 
 ## Bentuk 422
 
@@ -168,5 +169,7 @@ DESCRIBE, dan query gagal parse ditolak HTTP 400.
 - Nilai berupa string; IRI dalam namespace ontologi dipendekkan ke nama lokal.
 - Maksimum 1000 baris.
 - Prefix `:` terikat ke namespace ontologi.
-- Query dijalankan pada graf ontologi apa adanya. Inferensi tipe turunan belum
-  tersedia sampai mesin aturan berikutnya.
+- Query dijalankan pada graf dasar terinferensi. rdflib tidak melakukan
+  inferensi sendiri, sehingga backend menutup transitif `rdfs:subClassOf`
+  untuk tipe individu saat pemuatan. Karena itu `?d a :NSAID` mengenali
+  Celecoxib, Ibuprofen, Ketoprofen, Meloxicam, dan Naproxen.

@@ -1,0 +1,11 @@
+flowchart LR
+    Browser[Browser / UI]
+    FastAPI[FastAPI]
+    Engine[Engine backend]
+    Store[rdflib store]
+    Ontology[ontology/cdss.ttl]
+
+    Browser -->|HTTP JSON| FastAPI
+    FastAPI --> Engine
+    Engine --> Store
+    Store --> Ontology

@@ -13,8 +13,14 @@ ONTOLOGY_PATH = Path(__file__).resolve().parent.parent / "ontology" / "cdss.ttl"
 
 
 class OntologyStore:
-    def __init__(self, graph: Graph, namespace: str) -> None:
+    def __init__(
+        self,
+        graph: Graph,
+        namespace: str,
+        base_graph: Graph | None = None,
+    ) -> None:
         self.graph = graph
+        self.base_graph = base_graph if base_graph is not None else graph
         self.namespace = Namespace(namespace)
         self.graph.namespace_manager.bind("", self.namespace, replace=True)
         self._catalog_cache: dict[str, Any] | None = None
@@ -32,7 +38,29 @@ class OntologyStore:
             raise RuntimeError(f"Could not parse ontology {ONTOLOGY_PATH}: {exc}") from exc
 
         namespace = cls._detect_namespace(graph)
-        return cls(graph, namespace)
+        inferred_graph = cls._close_types(graph)
+        return cls(inferred_graph, namespace, graph)
+
+    @staticmethod
+    def _close_types(graph: Graph) -> Graph:
+        inferred = Graph()
+        for triple in graph:
+            inferred.add(triple)
+
+        for subject, _, type_iri in graph.triples((None, RDF.type, None)):
+            seen: set[URIRef] = set()
+            pending = [type_iri]
+            while pending:
+                current = pending.pop()
+                if current in seen:
+                    continue
+                seen.add(current)
+                inferred.add((subject, RDF.type, current))
+                pending.extend(graph.objects(current, RDFS.subClassOf))
+
+        for prefix, uri in graph.namespaces():
+            inferred.namespace_manager.bind(prefix, uri, replace=True)
+        return inferred
 
     @staticmethod
     def _detect_namespace(graph: Graph) -> str:
@@ -72,7 +100,7 @@ class OntologyStore:
                     OPTIONAL { ?rule :swrl ?swrl . }
                 }
             """
-            rows = self.graph.query(query, initNs={"": str(self.namespace), "rdfs": str(RDFS)})
+            rows = self.base_graph.query(query, initNs={"": str(self.namespace), "rdfs": str(RDFS)})
             rules = []
             for row in rows:
                 rules.append({
@@ -87,6 +115,14 @@ class OntologyStore:
             self._rules_cache = rules
         return self._rules_cache
 
+    def create_work_graph(self) -> Graph:
+        graph = Graph()
+        for triple in self.graph:
+            graph.add(triple)
+        for prefix, uri in self.graph.namespaces():
+            graph.namespace_manager.bind(prefix, uri, replace=True)
+        return graph
+
     def _get_drugs(self) -> list[dict[str, str]]:
         query = """
             SELECT ?drug ?label ?group_label
@@ -97,7 +133,7 @@ class OntologyStore:
                 ?group rdfs:label ?group_label .
             }
         """
-        rows = self.graph.query(
+        rows = self.base_graph.query(
             query,
             initNs={"": str(self.namespace), "rdf": str(RDF), "rdfs": str(RDFS)},
         )
@@ -119,7 +155,7 @@ class OntologyStore:
                        rdfs:label ?group_label .
             }
         """
-        rows = self.graph.query(
+        rows = self.base_graph.query(
             query,
             initNs={"": str(self.namespace), "rdf": str(RDF), "rdfs": str(RDFS)},
         )

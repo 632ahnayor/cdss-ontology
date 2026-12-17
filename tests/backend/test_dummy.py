@@ -1,3 +1,5 @@
+import os
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -5,9 +7,11 @@ from app.store import get_rules
 
 
 client = TestClient(app)
+os.environ["CDSS_DUMMY"] = "1"
 
 
 def evaluate(payload):
+    os.environ["CDSS_DUMMY"] = "1"
     return client.post("/api/evaluate", json=payload)
 
 

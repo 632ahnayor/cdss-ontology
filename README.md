@@ -75,11 +75,13 @@ uvicorn app.main:app --reload
 
 Buka `http://localhost:8000`. Endpoint utama:
 `POST /api/evaluate`, `GET /api/catalog`, `GET /api/rules`, dan
-`POST /api/sparql`. Saat ini `/api/evaluate` masih mengembalikan respons dummy.
+`POST /api/sparql`. Mesin sungguhan adalah default. Untuk menjalankan
+skenario dummy sebagai acuan, set `CDSS_DUMMY=1` sebelum memulai server.
 
 ## Menjalankan tes dan evaluasi
 ```bash
 pytest -q
+python tools/measure_latency.py
 ```
 
 Tes backend tersedia di `tests/backend`. Tes milik Peran C dilewati atau gagal
