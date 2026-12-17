@@ -57,10 +57,34 @@ Folder `app/`, `tests/`, dan `evaluation/` masih kerangka (**menunggu backend/fr
 3. Buka tab SNAP SPARQL dan jalankan query dari `ontology/snap-demo-queries.md`.
 
 ## Menjalankan aplikasi
-**Menunggu backend.**
+### Windows PowerShell
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt -r requirements-dev.txt
+uvicorn app.main:app --reload
+```
+
+### Linux/macOS
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-dev.txt
+uvicorn app.main:app --reload
+```
+
+Buka `http://localhost:8000`. Endpoint utama:
+`POST /api/evaluate`, `GET /api/catalog`, `GET /api/rules`, dan
+`POST /api/sparql`. Saat ini `/api/evaluate` masih mengembalikan respons dummy.
 
 ## Menjalankan tes dan evaluasi
-**Menunggu backend/frontend.**
+```bash
+pytest -q
+```
+
+Tes backend tersedia di `tests/backend`. Tes milik Peran C dilewati atau gagal
+hingga berkas `tests/test_api.py` tersedia; tes klinis pada dummy tidak
+mewakili mesin aturan asli.
 
 ## Demo
 **Menunggu frontend.** (tautan video)
