@@ -1,0 +1,15 @@
+flowchart TB
+    Main[main.py]
+    Engine[engine.py]
+    Rules[rules.py]
+    Checks[checks.py]
+    Alternatives[alternatives.py]
+    Store[store.py]
+
+    Main --> Engine
+    Engine --> Rules
+    Engine --> Checks
+    Engine --> Alternatives
+    Rules --> Store
+    Alternatives --> Rules
+    Checks --> Store

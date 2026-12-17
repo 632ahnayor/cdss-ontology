@@ -9,13 +9,16 @@ from fastapi.staticfiles import StaticFiles
 from rdflib.plugins.sparql import prepareQuery
 
 from app.dummy import evaluate_dummy
+from app.engine import evaluate as evaluate_real
+from app.rules import ensure_rule_ids
 from app.schemas import EvaluateRequest, SparqlRequest
 from app.store import get_catalog, get_rules, get_store, shorten
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    get_store()
+    store = get_store()
+    ensure_rule_ids(store)
     yield
 
 
@@ -78,16 +81,25 @@ def evaluate(request: EvaluateRequest):
             ),
         )
 
-    response, matched = evaluate_dummy(
+    if os.getenv("CDSS_DUMMY") == "1":
+        response, matched = evaluate_dummy(
+            request.conditions,
+            request.drugs,
+            request.egfr,
+            request.alt,
+        )
+        headers = {"X-CDSS-Dummy": "true"}
+        if not matched:
+            headers["X-CDSS-Dummy-Match"] = "unmatched"
+        return JSONResponse(content=response, headers=headers)
+
+    response = evaluate_real(
         request.conditions,
         request.drugs,
         request.egfr,
         request.alt,
     )
-    headers = {"X-CDSS-Dummy": "true"}
-    if not matched:
-        headers["X-CDSS-Dummy-Match"] = "unmatched"
-    return JSONResponse(content=response, headers=headers)
+    return JSONResponse(content=response)
 
 
 @app.get("/api/catalog")
@@ -150,3 +162,4 @@ else:
             "<body><h1>CDSS</h1>"
             "<p>Backend dummy. UI statis belum tersedia.</p></body></html>"
         )
+import os
