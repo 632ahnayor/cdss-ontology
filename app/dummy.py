@@ -1,59 +1,130 @@
 from typing import Any
 
+from app.store import get_rules
 
-DRUGS: dict[str, str] = {
-    "Metformin": "Antidiabetes",
-    "Sitagliptin": "Antidiabetes",
-    "Linagliptin": "Antidiabetes",
-    "Glimepiride": "Antidiabetes",
-    "Pioglitazone": "Antidiabetes",
-    "InsulinGlargine": "Antidiabetes",
-    "Meloxicam": "NSAID",
-    "Celecoxib": "NSAID",
-    "Ibuprofen": "NSAID",
-    "Diclofenac": "NSAID",
-    "Atenolol": "Beta-blocker",
-    "Bisoprolol": "Beta-blocker",
-    "Metoprolol": "Beta-blocker",
-    "Atorvastatin": "Statin",
-    "Simvastatin": "Statin",
-    "Furosemide": "Diuretik",
-    "Hydrochlorothiazide": "Diuretik",
-    "Amlodipine": "Antihipertensi",
-    "Ramipril": "Antihipertensi",
-    "Losartan": "Antihipertensi",
-    "Omeprazole": "Gastrointestinal",
-    "Paracetamol": "Analgesik",
-}
-
-CONDITIONS: dict[str, tuple[str, str]] = {
-    "CKD": ("Ginjal", "Ginjal"),
-    "T2DM": ("Metabolik", "Metabolik"),
-    "PUD": ("Gastrointestinal", "Gastrointestinal"),
-    "OA": ("Muskuloskeletal", "Muskuloskeletal"),
-    "RA": ("Muskuloskeletal", "Muskuloskeletal"),
-    "LiverDisease": ("Hati", "Hati"),
-    "Hypertension": ("Kardiovaskular", "Kardiovaskular"),
-}
-
-RULES: list[dict[str, str]] = [
-    {"id": "R1", "title": "Metformin with eGFR < 30", "severity": "CONTRAINDICATED", "source": "FDA Metformin prescribing information (2016)", "description": "Metformin dikontraindikasikan bila eGFR di bawah 30 mL/min/1.73 m2."},
-    {"id": "R2", "title": "Metformin with eGFR 30-44", "severity": "WARNING", "source": "FDA Metformin prescribing information (2016)", "description": "Memulai metformin tidak dianjurkan dan dosis perlu dievaluasi pada eGFR 30-44."},
-    {"id": "R3", "title": "NSAID with peptic ulcer disease", "severity": "CONTRAINDICATED", "source": "FDA NSAID labeling; ACG Clinical Guideline (2021)", "description": "NSAID dihindari pada PUD aktif atau riwayat perdarahan gastrointestinal."},
-    {"id": "R4", "title": "Atenolol with CKD or eGFR < 30", "severity": "WARNING", "source": "FDA Atenolol prescribing information", "description": "Atenolol diekskresikan melalui ginjal; dosis perlu disesuaikan pada CKD."},
-    {"id": "R5", "title": "NSAID + diuretic in CKD", "severity": "CONTRAINDICATED", "source": "KDIGO CKD Guideline (2012, diperbarui 2024)", "description": "NSAID bersama diuretik pada CKD meningkatkan risiko cedera ginjal akut."},
-    {"id": "R6", "title": "NSAID in CKD without diuretic", "severity": "WARNING", "source": "KDIGO CKD Guideline (2012, diperbarui 2024)", "description": "NSAID pada CKD tetap berisiko menurunkan GFR meskipun tanpa diuretik."},
-    {"id": "R7", "title": "Statin with ALT > 120 or liver disease", "severity": "CONTRAINDICATED", "source": "FDA Atorvastatin prescribing information", "description": "Statin dikontraindikasikan pada penyakit hati aktif atau ALT > 3x ULN."},
-    {"id": "R8", "title": "Sitagliptin with eGFR < 45", "severity": "WARNING", "source": "FDA Sitagliptin prescribing information", "description": "Dosis sitagliptin perlu diturunkan bila eGFR di bawah 45 mL/min/1.73 m2."},
-]
 
 MISSING_DATA_ONLY_STATUS = "SAFE"
 
+SCENARIOS: dict[tuple[frozenset[str], frozenset[str], float | None, float | None], dict[str, Any]] = {
+    (frozenset({"T2DM"}), frozenset({"Metformin"}), 90, 25): {
+        "alerts": [],
+        "alternatives": [],
+        "missing_data": [],
+    },
+    (frozenset({"CKD", "T2DM"}), frozenset({"Metformin"}), 22, 25): {
+        "alerts": [{"rule": "R1", "drugs": ["Metformin"]}],
+        "alternatives": [{
+            "replaces": "Metformin",
+            "candidates": [
+                {"drug": "InsulinGlargine", "verdict": "SAFE", "notes": []},
+                {"drug": "Linagliptin", "verdict": "SAFE", "notes": []},
+                {"drug": "Sitagliptin", "verdict": "SAFE_WITH_NOTE", "notes": ["R8"]},
+            ],
+            "remaining_alerts": [],
+        }],
+        "missing_data": [],
+    },
+    (frozenset({"CKD", "T2DM"}), frozenset({"Metformin"}), 30, 25): {
+        "alerts": [{"rule": "R2", "drugs": ["Metformin"]}],
+        "alternatives": [{
+            "replaces": "Metformin",
+            "candidates": [
+                {"drug": "InsulinGlargine", "verdict": "SAFE", "notes": []},
+                {"drug": "Linagliptin", "verdict": "SAFE", "notes": []},
+                {"drug": "Sitagliptin", "verdict": "SAFE_WITH_NOTE", "notes": ["R8"]},
+            ],
+            "remaining_alerts": [],
+        }],
+        "missing_data": [],
+    },
+    (frozenset({"T2DM"}), frozenset({"Sitagliptin"}), 40, 25): {
+        "alerts": [{"rule": "R8", "drugs": ["Sitagliptin"]}],
+        "alternatives": [{
+            "replaces": "Sitagliptin",
+            "candidates": [
+                {"drug": "InsulinGlargine", "verdict": "SAFE", "notes": []},
+                {"drug": "Linagliptin", "verdict": "SAFE", "notes": []},
+                {"drug": "Metformin", "verdict": "REJECTED", "notes": ["R2"]},
+            ],
+            "remaining_alerts": [],
+        }],
+        "missing_data": [],
+    },
+    (frozenset({"T2DM", "LD"}), frozenset({"Metformin"}), 90, None): {
+        "alerts": [{"rule": "R9", "drugs": ["Metformin"]}],
+        "alternatives": [{
+            "replaces": "Metformin",
+            "candidates": [
+                {"drug": "InsulinGlargine", "verdict": "SAFE", "notes": []},
+                {"drug": "Linagliptin", "verdict": "SAFE", "notes": []},
+                {"drug": "Sitagliptin", "verdict": "SAFE", "notes": []},
+            ],
+            "remaining_alerts": [],
+        }],
+        "missing_data": [],
+    },
+    (frozenset({"T2DM"}), frozenset({"Metformin"}), None, 25): {
+        "alerts": [],
+        "alternatives": [],
+        "missing_data": ["egfr"],
+    },
+    (
+        frozenset({"CKD", "HTN", "RA"}),
+        frozenset({"Lisinopril", "Hydrochlorothiazide", "Ibuprofen"}),
+        42,
+        25,
+    ): {
+        "alerts": [
+            {"rule": "R4", "drugs": ["Ibuprofen"]},
+            {"rule": "R5", "drugs": ["Lisinopril", "Hydrochlorothiazide", "Ibuprofen"]},
+        ],
+        "alternatives": [
+            {
+                "replaces": "Lisinopril",
+                "candidates": [
+                    {"drug": "Amlodipine", "verdict": "SAFE", "notes": []},
+                    {"drug": "Furosemide", "verdict": "SAFE", "notes": []},
+                    {"drug": "Enalapril", "verdict": "REJECTED", "notes": ["R5"]},
+                    {"drug": "Losartan", "verdict": "REJECTED", "notes": ["R5"]},
+                    {"drug": "Valsartan", "verdict": "REJECTED", "notes": ["R5"]},
+                ],
+                "remaining_alerts": [{"rule": "R4", "drugs": ["Ibuprofen"]}],
+            },
+            {
+                "replaces": "Hydrochlorothiazide",
+                "candidates": [
+                    {"drug": "Amlodipine", "verdict": "SAFE", "notes": []},
+                    {"drug": "Enalapril", "verdict": "REJECTED", "notes": ["R6"]},
+                    {"drug": "Furosemide", "verdict": "REJECTED", "notes": ["R5"]},
+                    {"drug": "Losartan", "verdict": "REJECTED", "notes": ["R6"]},
+                    {"drug": "Valsartan", "verdict": "REJECTED", "notes": ["R6"]},
+                ],
+                "remaining_alerts": [
+                    {"rule": "R4", "drugs": ["Ibuprofen"]},
+                    {"rule": "R6", "drugs": ["Lisinopril", "Ibuprofen"]},
+                ],
+            },
+            {
+                "replaces": "Ibuprofen",
+                "candidates": [
+                    {"drug": "Paracetamol", "verdict": "SAFE", "notes": []},
+                    {"drug": "Celecoxib", "verdict": "REJECTED", "notes": ["R4", "R5"]},
+                    {"drug": "Ketoprofen", "verdict": "REJECTED", "notes": ["R4", "R5"]},
+                    {"drug": "Meloxicam", "verdict": "REJECTED", "notes": ["R4", "R5"]},
+                    {"drug": "Naproxen", "verdict": "REJECTED", "notes": ["R4", "R5"]},
+                ],
+                "remaining_alerts": [],
+            },
+        ],
+        "missing_data": [],
+    },
+}
+
 
 def _rule(rule_id: str, drugs: list[str]) -> dict[str, Any]:
-    rule = next(item for item in RULES if item["id"] == rule_id)
+    rule = next(item for item in get_rules() if item["id"] == rule_id)
     return {
-        "rule": rule["id"],
+        "rule": rule_id,
         "severity": rule["severity"],
         "drugs": drugs,
         "title": rule["title"],
@@ -62,94 +133,64 @@ def _rule(rule_id: str, drugs: list[str]) -> dict[str, Any]:
     }
 
 
-def evaluate_dummy(conditions: list[str], drugs: list[str], egfr: float | None, alt: float | None) -> tuple[dict[str, Any], bool]:
-    condition_set = set(conditions)
-    drug_set = set(drugs)
+def _status(alerts: list[dict[str, Any]]) -> str:
+    severities = {alert["severity"] for alert in alerts}
+    if "CONTRAINDICATED" in severities:
+        return "UNSAFE"
+    if "WARNING" in severities:
+        return "CAUTION"
+    return "SAFE"
 
-    if egfr is None:
+
+def evaluate_dummy(
+    conditions: list[str],
+    drugs: list[str],
+    egfr: float | None,
+    alt: float | None,
+) -> tuple[dict[str, Any], bool]:
+    key = (
+        frozenset(conditions),
+        frozenset(drugs),
+        egfr,
+        alt,
+    )
+    scenario = SCENARIOS.get(key)
+    if scenario is None:
         return {
-            "status": MISSING_DATA_ONLY_STATUS,
+            "status": "SAFE",
             "alerts": [],
             "alternatives": [],
-            "missing_data": ["egfr"],
-        }, True
-
-    if condition_set == {"T2DM"} and drug_set == {"Metformin"} and egfr == 60:
-        return {"status": "SAFE", "alerts": [], "alternatives": [], "missing_data": []}, True
-
-    if condition_set == {"CKD", "T2DM"} and drug_set == {"Metformin"} and egfr == 22:
-        matched = True
-    elif condition_set == {"T2DM"} and drug_set == {"Metformin"} and egfr == 25:
-        matched = True
-    else:
-        matched = False
-
-    if matched:
-        return {
-            "status": "UNSAFE",
-            "alerts": [_rule("R1", ["Metformin"])],
-            "alternatives": [{
-                "replaces": "Metformin",
-                "candidates": [
-                    {"drug": "Linagliptin", "verdict": "SAFE", "notes": []},
-                    {"drug": "Sitagliptin", "verdict": "SAFE_WITH_NOTE", "notes": ["R8"]},
-                    {"drug": "InsulinGlargine", "verdict": "SAFE", "notes": []},
-                ],
-                "remaining_alerts": [],
-            }],
             "missing_data": [],
-        }, True
+        }, False
 
-    if condition_set == {"CKD", "T2DM"} and drug_set == {"Metformin"} and egfr == 30:
-        return {
-            "status": "CAUTION",
-            "alerts": [_rule("R2", ["Metformin"])],
-            "alternatives": [{
-                "replaces": "Metformin",
-                "candidates": [
-                    {"drug": "Linagliptin", "verdict": "SAFE", "notes": []},
-                    {"drug": "Sitagliptin", "verdict": "SAFE_WITH_NOTE", "notes": ["R8"]},
-                ],
-                "remaining_alerts": [],
-            }],
-            "missing_data": [],
-        }, True
+    alerts = [
+        _rule(alert["rule"], alert["drugs"])
+        for alert in scenario["alerts"]
+    ]
+    alerts.sort(key=lambda item: (-{"CONTRAINDICATED": 3, "WARNING": 2, "INFO": 1}[item["severity"]], int(item["rule"][1:])))
 
-    if condition_set == {"T2DM"} and drug_set == {"Sitagliptin"} and egfr == 40:
-        return {
-            "status": "CAUTION",
-            "alerts": [_rule("R8", ["Sitagliptin"])],
-            "alternatives": [{
-                "replaces": "Sitagliptin",
-                "candidates": [{"drug": "Linagliptin", "verdict": "SAFE", "notes": []}],
-                "remaining_alerts": [],
-            }],
-            "missing_data": [],
-        }, True
+    alternatives = []
+    for alternative in scenario["alternatives"]:
+        candidates = sorted(
+            alternative["candidates"],
+            key=lambda item: (
+                {"SAFE": 0, "SAFE_WITH_NOTE": 1, "REJECTED": 2}[item["verdict"]],
+                item["drug"],
+            ),
+        )
+        alternatives.append({
+            "replaces": alternative["replaces"],
+            "candidates": candidates,
+            "remaining_alerts": alternative["remaining_alerts"],
+        })
 
-    if condition_set == {"CKD"} and drug_set == {"Atenolol", "Ibuprofen", "Hydrochlorothiazide"} and egfr == 35:
-        return {
-            "status": "UNSAFE",
-            "alerts": [
-                _rule("R5", ["Ibuprofen", "Hydrochlorothiazide"]),
-                _rule("R4", ["Atenolol"]),
-            ],
-            "alternatives": [
-                {
-                    "replaces": "Ibuprofen",
-                    "candidates": [
-                        {"drug": "Paracetamol", "verdict": "SAFE", "notes": []},
-                        {"drug": "Celecoxib", "verdict": "REJECTED", "notes": ["R5"]},
-                    ],
-                    "remaining_alerts": [{"rule": "R4", "drugs": ["Atenolol"]}],
-                },
-                {
-                    "replaces": "Atenolol",
-                    "candidates": [{"drug": "Amlodipine", "verdict": "SAFE", "notes": []}],
-                    "remaining_alerts": [{"rule": "R5", "drugs": ["Ibuprofen", "Hydrochlorothiazide"]}],
-                },
-            ],
-            "missing_data": [],
-        }, True
+    status = _status(alerts)
+    if status == "SAFE" and scenario["missing_data"]:
+        status = MISSING_DATA_ONLY_STATUS
 
-    return {"status": "SAFE", "alerts": [], "alternatives": [], "missing_data": []}, False
+    return {
+        "status": status,
+        "alerts": alerts,
+        "alternatives": alternatives,
+        "missing_data": scenario["missing_data"],
+    }, True

@@ -1,60 +1,81 @@
-import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from rdflib import URIRef
 from rdflib.plugins.sparql import prepareQuery
 
-from app.dummy import (
-    CONDITIONS,
-    DRUGS,
-    RULES,
-    evaluate_dummy,
-)
+from app.dummy import evaluate_dummy
 from app.schemas import EvaluateRequest, SparqlRequest
-from app.store import OntologyStore
-
-
-logger = logging.getLogger(__name__)
-ontology_store = OntologyStore.load()
+from app.store import get_catalog, get_rules, get_store, shorten
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global ontology_store
-    ontology_store = OntologyStore.load()
+    get_store()
     yield
 
 
 app = FastAPI(title="CDSS Ontology Backend", lifespan=lifespan)
 
 
+def _unprocessable_detail(
+    message: str,
+    *,
+    unknown_drugs: list[str] | None = None,
+    unknown_conditions: list[str] | None = None,
+    errors: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    return {
+        "detail": {
+            "message": message,
+            "unknown_drugs": unknown_drugs or [],
+            "unknown_conditions": unknown_conditions or [],
+            "errors": errors or [],
+        }
+    }
+
+
+@app.exception_handler(RequestValidationError)
+def request_validation_handler(request: Request, exc: RequestValidationError):
+    errors = [
+        {
+            "field": ".".join(str(item) for item in error["loc"] if item != "body"),
+            "message": error["msg"],
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse(
+        status_code=422,
+        content=_unprocessable_detail("Input tidak valid", errors=errors),
+    )
+
+
 @app.post("/api/evaluate")
-async def evaluate(request: EvaluateRequest, http_request: Request):
+def evaluate(request: EvaluateRequest):
+    catalog = get_catalog()
+    known_drugs = {item["id"] for item in catalog["drugs"]}
+    known_conditions = {item["id"] for item in catalog["conditions"]}
+
     if not request.drugs:
-        raise HTTPException(
+        return JSONResponse(
             status_code=422,
-            detail={
-                "message": "Daftar obat tidak boleh kosong",
-                "unknown_drugs": [],
-                "unknown_conditions": [],
-            },
+            content=_unprocessable_detail("Daftar obat tidak boleh kosong"),
         )
 
-    unknown_drugs = sorted(set(request.drugs) - set(DRUGS))
-    unknown_conditions = sorted(set(request.conditions) - set(CONDITIONS))
+    unknown_drugs = sorted(set(request.drugs) - known_drugs)
+    unknown_conditions = sorted(set(request.conditions) - known_conditions)
     if unknown_drugs or unknown_conditions:
-        raise HTTPException(
+        return JSONResponse(
             status_code=422,
-            detail={
-                "message": "Terdapat ID obat atau kondisi yang tidak dikenal",
-                "unknown_drugs": unknown_drugs,
-                "unknown_conditions": unknown_conditions,
-            },
+            content=_unprocessable_detail(
+                "Terdapat ID obat atau kondisi yang tidak dikenal",
+                unknown_drugs=unknown_drugs,
+                unknown_conditions=unknown_conditions,
+            ),
         )
 
     response, matched = evaluate_dummy(
@@ -66,49 +87,26 @@ async def evaluate(request: EvaluateRequest, http_request: Request):
     headers = {"X-CDSS-Dummy": "true"}
     if not matched:
         headers["X-CDSS-Dummy-Match"] = "unmatched"
-    return _JSONResponse(response, headers=headers)
-
-
-class _JSONResponse:
-    def __new__(cls, content: Any, headers: dict[str, str] | None = None):
-        from fastapi.responses import JSONResponse
-        return JSONResponse(content=content, headers=headers)
+    return JSONResponse(content=response, headers=headers)
 
 
 @app.get("/api/catalog")
-async def catalog():
-    return {
-        "drugs": [
-            {"id": drug_id, "label": drug_id, "group": group}
-            for drug_id, group in DRUGS.items()
-        ],
-        "conditions": [
-            {"id": condition_id, "label": label, "group": group}
-            for condition_id, (label, group) in CONDITIONS.items()
-        ],
-    }
+def catalog():
+    return get_catalog()
 
 
 @app.get("/api/rules")
-async def rules():
-    return RULES
-
-
-def _shorten(value: Any) -> str:
-    if isinstance(value, URIRef):
-        namespace = str(ontology_store.namespace)
-        text = str(value)
-        if text.startswith(namespace):
-            return text[len(namespace):]
-    return str(value)
+def rules():
+    return get_rules()
 
 
 @app.post("/api/sparql")
-async def sparql(request: SparqlRequest):
+def sparql(request: SparqlRequest):
+    store = get_store()
     try:
         parsed = prepareQuery(
             request.query,
-            initNs={"": str(ontology_store.namespace)},
+            initNs={"": str(store.namespace)},
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Query SPARQL gagal diparse: {exc}") from exc
@@ -121,9 +119,9 @@ async def sparql(request: SparqlRequest):
         )
 
     try:
-        result = ontology_store.graph.query(
+        result = store.graph.query(
             parsed,
-            initNs={"": str(ontology_store.namespace)},
+            initNs={"": str(store.namespace)},
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Query SPARQL gagal dijalankan: {exc}") from exc
@@ -136,7 +134,7 @@ async def sparql(request: SparqlRequest):
     for row in list(result)[:1000]:
         row_data = {}
         for variable, value in zip(result.vars or [], row):
-            row_data[str(variable)] = _shorten(value)
+            row_data[str(variable)] = shorten(value, store.namespace)
         rows.append(row_data)
     return {"vars": variables, "rows": rows}
 
@@ -146,7 +144,7 @@ if static_directory.is_dir():
     app.mount("/", StaticFiles(directory=str(static_directory), html=True), name="static")
 else:
     @app.get("/", response_class=HTMLResponse)
-    async def root():
+    def root():
         return (
             "<html><head><title>CDSS</title></head>"
             "<body><h1>CDSS</h1>"

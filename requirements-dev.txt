@@ -1,4 +1,6 @@
-pytest==8.3.5
-httpx==0.28.1
-jsonschema==4.23.0
+# Dependensi khusus pengujian/evaluasi Role C.
+# Dependensi runtime aplikasi (fastapi, uvicorn, rdflib) ada di requirements.txt milik Role B.
+pytest>=8,<9
+httpx>=0.27,<1
+jsonschema>=4.22,<5
 

@@ -1,20 +1,19 @@
-from pydantic import BaseModel, Field, field_validator
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StrictFloat, field_validator
+
+
+StrictLab = Annotated[
+    StrictFloat,
+    Field(allow_inf_nan=False, ge=0),
+]
 
 
 class EvaluateRequest(BaseModel):
     conditions: list[str]
     drugs: list[str] = Field(default_factory=list)
-    egfr: float | None = None
-    alt: float | None = None
-
-    @field_validator("egfr", "alt")
-    @classmethod
-    def lab_must_not_be_negative(cls, value: float | None) -> float | None:
-        if isinstance(value, bool):
-            raise ValueError("must be a number or null")
-        if value is not None and value < 0:
-            raise ValueError("must be >= 0 or null")
-        return value
+    egfr: StrictLab | None = None
+    alt: StrictLab | None = None
 
     @field_validator("conditions", "drugs")
     @classmethod
