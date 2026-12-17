@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.pytest_cache/
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Protégé
+catalog-v001.xml
+*.owl.bak
+# Media besar (unggah ke Drive/YouTube, tautkan di docs/demo-video.md)
+*.mp4
+*.mov
+*.mkv

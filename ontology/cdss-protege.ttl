@@ -1,0 +1,632 @@
+# FILE HASIL GENERATE, jangan diedit. Edit cdss.ttl / demo-patients.ttl lalu jalankan ulang skrip penggabung.
+@prefix : <http://www.semanticweb.org/cdss/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.semanticweb.org/cdss/ontology> a owl:Ontology ;
+    rdfs:label "CDSS Drug-Safety Ontology" ;
+    rdfs:comment "Prescription-safety CDSS: drug and condition taxonomy, therapeutic groups and clinical rule knowledge." ;
+    owl:versionInfo "2.1" .
+
+:R1_MetforminSevereRenal a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "Metformin with eGFR < 30" ;
+    :hasSeverity :Contraindicated ;
+    :rationale "Metformin is contraindicated in severe renal impairment (eGFR below 30 mL/min/1.73m2): metformin is renally excreted and accumulates, raising the risk of lactic acidosis." ;
+    :ruleId "R1" ;
+    :source "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): 4 Contraindications; 2.3 Renal Impairment; 8.6" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ Biguanide(?d) ^ hasEGFR(?p,?e) ^ swrlb:lessThan(?e,30) -> UnsafePrescription(?rx)" .
+
+:R2_MetforminModerateRenal a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "Metformin with 30 <= eGFR < 45" ;
+    :hasSeverity :Warning ;
+    :rationale "Starting metformin is not recommended at eGFR 30-45; if already taking it and eGFR falls below 45, reassess benefit and risk. The system cannot tell new from continuing therapy, so both get one warning." ;
+    :ruleId "R2" ;
+    :source "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): 2.3 Renal Impairment; 5.1 Lactic Acidosis" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ Biguanide(?d) ^ hasEGFR(?p,?e) ^ swrlb:greaterThanOrEqual(?e,30) ^ swrlb:lessThan(?e,45) -> CautionPrescription(?rx)" .
+
+:R3_NSAID_PUD a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "NSAID with peptic ulcer disease" ;
+    :hasSeverity :Warning ;
+    :rationale "NSAIDs, including COX-2 selective agents, raise the risk of GI bleeding, ulceration and perforation. With a history of peptic ulcer or GI bleeding, prescribe with extreme caution (more than 10-fold higher GI bleeding risk) and consider non-NSAID alternatives. Not a labeled contraindication." ;
+    :ruleId "R3" ;
+    :source "Ibuprofen tablets prescribing information (Strides Pharma; revised 04/2021; DailyMed setid 2313f7c3-7291-48c8-b455-7cd41716fdb8): Boxed Warning; Warnings - Gastrointestinal Effects" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ NSAID(?d) ^ hasCondition(?p,?c) ^ PepticUlcerDisease(?c) -> CautionPrescription(?rx)" .
+
+:R4_NSAID_CKD a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "NSAID with CKD or eGFR < 30" ;
+    :hasSeverity :Warning ;
+    :rationale "NSAIDs reduce prostaglandin-dependent renal blood flow and can precipitate renal decompensation; not recommended in advanced renal disease. In CKD weigh benefit against harm and prefer non-nephrotoxic alternatives such as acetaminophen. Not a labeled contraindication." ;
+    :ruleId "R4" ;
+    :source "Ibuprofen tablets prescribing information (Strides; revised 04/2021): Warnings - Renal Effects; Precautions - Advanced Renal Disease. KDIGO 2024 CKD Guideline, Kidney Int 2024;105(4S):S117-S314, Chapter 4, Practice Points 4.1.1 and 4.1.3, Table 31" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ NSAID(?d) ^ hasCondition(?p,?c) ^ ChronicKidneyDisease(?c) -> CautionPrescription(?rx) ; second rule: ... ^ hasEGFR(?p,?e) ^ swrlb:lessThan(?e,30) -> CautionPrescription(?rx)" .
+
+:R5_TripleWhammy a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "Triple whammy: RAAS inhibitor + diuretic + NSAID" ;
+    :hasSeverity :Warning ;
+    :rationale "Concurrent ACE inhibitor or ARB, diuretic and NSAID is associated with a higher rate of acute kidney injury (rate ratio 1.31; 95% CI 1.12-1.53), highest in the first 30 days (1.82; 1.35-2.46). Vigilance and renal monitoring advised; not a contraindication." ;
+    :ruleId "R5" ;
+    :source "Lapi F et al. BMJ 2013;346:e8525 (nested case-control, 487,372 antihypertensive users). Losartan potassium tablets prescribing information (Lupin; revised 06/2026; DailyMed setid e5886220-43b7-46e1-9034-5242ba245bd1): 7.3 NSAIDs" ;
+    :swrl "Prescription(?rx) ^ hasDrug(?rx,?a) ^ RAASInhibitor(?a) ^ hasDrug(?rx,?b) ^ Diuretic(?b) ^ hasDrug(?rx,?c) ^ NSAID(?c) -> CautionPrescription(?rx)" .
+
+:R6_RAAS_NSAID a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "RAAS inhibitor + NSAID without diuretic" ;
+    :hasSeverity :Warning ;
+    :rationale "NSAIDs can attenuate the antihypertensive effect of ACE inhibitors and ARBs and may worsen renal function in the elderly, volume-depleted or renally impaired; monitor blood pressure and renal function. Lapi 2013 found no significant AKI increase for this double combination, so the warning rests on labeling, not AKI epidemiology." ;
+    :ruleId "R6" ;
+    :source "Ibuprofen tablets prescribing information (Strides; revised 04/2021): Drug Interactions - ACE-inhibitors; Warnings - Renal Effects. Losartan potassium tablets prescribing information (Lupin; revised 06/2026): 7.3 NSAIDs; 5.3 Renal Function Deterioration" ;
+    :swrl "Prescription(?rx) ^ hasDrug(?rx,?a) ^ RAASInhibitor(?a) ^ hasDrug(?rx,?c) ^ NSAID(?c) ^ [no Diuretic in ?rx - negation as failure, not expressible in SWRL] -> CautionPrescription(?rx)" .
+
+:R7_Paracetamol_Liver a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "Paracetamol with liver disease or ALT > 120 U/L" ;
+    :hasSeverity :Warning ;
+    :rationale "Severe liver damage may occur above 4,000 mg per day, with other acetaminophen products or with heavy alcohol use; people with liver disease should ask a doctor before use. The ALT > 120 U/L trigger is a team assumption (3 x ULN of 40 U/L) to capture laboratory evidence of liver disease; it is not in the label." ;
+    :ruleId "R7" ;
+    :source "Acetaminophen 500 mg tablets OTC Drug Facts (Medline Industries; SPL 06/2026; DailyMed setid fc5e6f2a-e813-0666-e053-6394a90a66a7): Liver warning; Ask a doctor before use if the user has liver disease" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ NonNSAIDAnalgesic(?d) ^ hasALT(?p,?a) ^ swrlb:greaterThan(?a,120) -> CautionPrescription(?rx) ; second rule: ... ^ hasCondition(?p,?c) ^ LiverDisease(?c) -> CautionPrescription(?rx)" .
+
+:R8_Sitagliptin_Renal a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "Sitagliptin with eGFR < 45: dose adjustment" ;
+    :hasSeverity :Info ;
+    :rationale "Sitagliptin is mainly renally excreted (exposure about 2-fold at eGFR 30-45 and 4-fold in severe impairment): 50 mg daily at eGFR 30 to < 45, 25 mg daily below 30 including dialysis. Renal impairment is not a contraindication." ;
+    :ruleId "R8" ;
+    :source "Sitagliptin tablets prescribing information (Zydus Lifesciences; revised 11/2026; DailyMed setid e5ac97e8-3a0b-4750-8e3f-337412570746): 2.2 Renal Impairment; 8.6; 12.3" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ DPP4Inhibitor(?d) ^ sameAs(?d,Sitagliptin) ^ hasEGFR(?p,?e) ^ swrlb:lessThan(?e,45) -> DoseAdjustment(?rx)" .
+
+:R9_MetforminLiver a :ClinicalRule,
+        owl:NamedIndividual ;
+    rdfs:label "Metformin with liver disease or ALT > 120 U/L" ;
+    :hasSeverity :Warning ;
+    :rationale "Hepatic impairment reduces lactate clearance and has been associated with metformin-associated lactic acidosis; avoid metformin with clinical or laboratory evidence of hepatic disease. ALT > 120 U/L is the same team assumption as R7. Stated under Warnings and Use in Specific Populations, not Contraindications." ;
+    :ruleId "R9" ;
+    :source "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): Boxed Warning risk factors; 5.1 Lactic Acidosis - Hepatic impairment; 8.7 Hepatic Impairment" ;
+    :swrl "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ Biguanide(?d) ^ hasCondition(?p,?c) ^ LiverDisease(?c) -> CautionPrescription(?rx) ; second rule: ... ^ hasALT(?p,?a) ^ swrlb:greaterThan(?a,120) -> CautionPrescription(?rx)" .
+
+:Rx_01 a :Prescription,
+        owl:NamedIndividual ;
+    :forPatient :Patient_01 ;
+    :hasDrug :Metformin .
+
+:Rx_02 a :Prescription,
+        owl:NamedIndividual ;
+    :forPatient :Patient_02 ;
+    :hasDrug :Metformin .
+
+:Rx_03 a :Prescription,
+        owl:NamedIndividual ;
+    :forPatient :Patient_03 ;
+    :hasDrug :Ibuprofen .
+
+:Rx_04 a :Prescription,
+        owl:NamedIndividual ;
+    :forPatient :Patient_04 ;
+    :hasDrug :Hydrochlorothiazide,
+        :Ibuprofen,
+        :Lisinopril .
+
+:UnsafePrescription a owl:Class ;
+    rdfs:label "Unsafe prescription" ;
+    rdfs:comment "Inferred by the rule engine: at least one CONTRAINDICATED alert (currently only R1). Never asserted by hand." ;
+    rdfs:subClassOf :Prescription ;
+    owl:disjointWith :CautionPrescription .
+
+:codeStatus a owl:AnnotationProperty ;
+    rdfs:label "code verification status" .
+
+:eligibleAsAlternative a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "eligible as alternative" ;
+    rdfs:comment "True only if the drug's main safety risks within this scope are modelled by the rules. Drugs set to false may be evaluated but are never suggested." ;
+    rdfs:domain :Drug ;
+    rdfs:range xsd:boolean .
+
+:forPatient a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "for patient" ;
+    rdfs:domain :Prescription ;
+    rdfs:range :Patient .
+
+:hasALT a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "ALT (U/L)" ;
+    :loinc "1742-6" ;
+    rdfs:domain :Patient ;
+    rdfs:range xsd:decimal .
+
+:hasAlert a owl:ObjectProperty ;
+    rdfs:label "has alert" ;
+    rdfs:domain :Prescription ;
+    rdfs:range :Alert .
+
+:hasCondition a owl:ObjectProperty ;
+    rdfs:label "has condition" ;
+    rdfs:domain :Patient ;
+    rdfs:range :DiseaseCondition .
+
+:hasDrug a owl:ObjectProperty ;
+    rdfs:label "has drug" ;
+    rdfs:domain :Prescription ;
+    rdfs:range :Drug .
+
+:hasEGFR a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "eGFR (mL/min/1.73m2)" ;
+    :codeStatus "verified: CKD-EPI 2021 (race-free), chosen over 33914-3 (MDRD)" ;
+    :loinc "98979-8" ;
+    rdfs:domain :Patient ;
+    rdfs:range xsd:decimal .
+
+:hasSeverity a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has severity" ;
+    rdfs:domain :ClinicalRule ;
+    rdfs:range :Severity .
+
+:inGroup a owl:ObjectProperty ;
+    rdfs:label "in therapeutic group" ;
+    rdfs:domain :Drug ;
+    rdfs:range :TherapeuticGroup .
+
+:involvesDrug a owl:ObjectProperty ;
+    rdfs:label "involves drug" ;
+    rdfs:domain :Alert ;
+    rdfs:range :Drug .
+
+:loinc a owl:AnnotationProperty ;
+    rdfs:label "LOINC code" .
+
+:mondo a owl:AnnotationProperty ;
+    rdfs:label "MONDO disease ID" .
+
+:note a owl:AnnotationProperty ;
+    rdfs:label "clinical note" .
+
+:rank a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "rank" ;
+    rdfs:domain :Severity ;
+    rdfs:range xsd:integer .
+
+:rationale a owl:AnnotationProperty ;
+    rdfs:label "clinical rationale" .
+
+:ruleId a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "rule ID" ;
+    rdfs:domain :ClinicalRule ;
+    rdfs:range xsd:string .
+
+:rxnorm a owl:AnnotationProperty ;
+    rdfs:label "RxNorm ingredient CUI" .
+
+:source a owl:AnnotationProperty ;
+    rdfs:label "knowledge source" .
+
+:swrl a owl:AnnotationProperty ;
+    rdfs:label "SWRL form (documentation)" .
+
+:triggeredBy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "triggered by" ;
+    rdfs:domain :Alert ;
+    rdfs:range :ClinicalRule .
+
+:Amlodipine a :CalciumChannelBlocker,
+        owl:NamedIndividual ;
+    rdfs:label "Amlodipine" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "17767" .
+
+:Atenolol a :BetaBlocker,
+        owl:NamedIndividual ;
+    rdfs:label "Atenolol" ;
+    :eligibleAsAlternative false ;
+    :inGroup :Group_BloodPressure ;
+    :note "Not suggested as an alternative: renal dose adjustment is not modelled by the current rules." ;
+    :rxnorm "1202" .
+
+:BetaBlocker a owl:Class ;
+    rdfs:label "Beta blocker" ;
+    rdfs:subClassOf :AntihypertensiveAgent .
+
+:Biguanide a owl:Class ;
+    rdfs:label "Biguanide" ;
+    rdfs:subClassOf :AntidiabeticAgent .
+
+:COX2Inhibitor a owl:Class ;
+    rdfs:label "COX-2 selective NSAID" ;
+    rdfs:subClassOf :NSAID .
+
+:CalciumChannelBlocker a owl:Class ;
+    rdfs:label "Calcium channel blocker" ;
+    rdfs:subClassOf :AntihypertensiveAgent .
+
+:CardiovascularDisease a owl:Class ;
+    rdfs:label "Cardiovascular disease" ;
+    rdfs:subClassOf :DiseaseCondition .
+
+:CautionPrescription a owl:Class ;
+    rdfs:label "Caution prescription" ;
+    rdfs:comment "Inferred by the rule engine: highest alert severity is WARNING." ;
+    rdfs:subClassOf :Prescription .
+
+:Celecoxib a :COX2Inhibitor,
+        owl:NamedIndividual ;
+    rdfs:label "Celecoxib" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Analgesic ;
+    :rxnorm "140587" .
+
+:ChronicKidneyDisease a owl:Class ;
+    rdfs:label "Chronic kidney disease" ;
+    rdfs:subClassOf :KidneyDisease .
+
+:Enalapril a :ACEInhibitor,
+        owl:NamedIndividual ;
+    rdfs:label "Enalapril" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "3827" .
+
+:Furosemide a :Diuretic,
+        owl:NamedIndividual ;
+    rdfs:label "Furosemide" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "4603" .
+
+:GIDisorder a owl:Class ;
+    rdfs:label "Gastrointestinal disorder" ;
+    rdfs:subClassOf :DiseaseCondition .
+
+:GastroprotectiveAgent a owl:Class ;
+    rdfs:label "Gastroprotective agent" ;
+    rdfs:subClassOf :Drug .
+
+:Glibenclamide a :Sulfonylurea,
+        owl:NamedIndividual ;
+    rdfs:label "Glibenclamide (glyburide)" ;
+    :eligibleAsAlternative false ;
+    :inGroup :Group_Glucose ;
+    :note "Not suggested as an alternative: hypoglycaemia risk in renal impairment is not modelled by the current rules." ;
+    :rxnorm "4815" .
+
+:Group_Gastroprotection a :TherapeuticGroup,
+        owl:NamedIndividual ;
+    rdfs:label "Gastroprotection" .
+
+:Hypertension a owl:Class ;
+    rdfs:label "Hypertension" ;
+    rdfs:subClassOf :CardiovascularDisease .
+
+:Insulin a owl:Class ;
+    rdfs:label "Insulin" ;
+    rdfs:subClassOf :AntidiabeticAgent .
+
+:InsulinGlargine a :Insulin,
+        owl:NamedIndividual ;
+    rdfs:label "Insulin glargine" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Glucose ;
+    :note "Dose is titrated; requirement may fall in advanced CKD." ;
+    :rxnorm "274783" .
+
+:Ketoprofen a :NonselectiveNSAID,
+        owl:NamedIndividual ;
+    rdfs:label "Ketoprofen" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Analgesic ;
+    :rxnorm "6142" .
+
+:KidneyDisease a owl:Class ;
+    rdfs:label "Kidney disease" ;
+    rdfs:subClassOf :DiseaseCondition .
+
+:LD a :LiverDisease,
+        owl:NamedIndividual ;
+    rdfs:label "Liver disorder" ;
+    :mondo "MONDO:0005154" .
+
+:Linagliptin a :DPP4Inhibitor,
+        owl:NamedIndividual ;
+    rdfs:label "Linagliptin" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Glucose ;
+    :note "No renal dose adjustment in labeling." ;
+    :rxnorm "1100699" .
+
+:LiverDisease a owl:Class ;
+    rdfs:label "Liver disease" ;
+    rdfs:subClassOf :DiseaseCondition .
+
+:Losartan a :ARB,
+        owl:NamedIndividual ;
+    rdfs:label "Losartan" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "52175" .
+
+:Meloxicam a :NonselectiveNSAID,
+        owl:NamedIndividual ;
+    rdfs:label "Meloxicam" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Analgesic ;
+    :rxnorm "41493" .
+
+:MetabolicDisease a owl:Class ;
+    rdfs:label "Metabolic disease" ;
+    rdfs:subClassOf :DiseaseCondition .
+
+:MusculoskeletalDisease a owl:Class ;
+    rdfs:label "Musculoskeletal disease" ;
+    rdfs:subClassOf :DiseaseCondition .
+
+:Naproxen a :NonselectiveNSAID,
+        owl:NamedIndividual ;
+    rdfs:label "Naproxen" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Analgesic ;
+    :rxnorm "7258" .
+
+:Omeprazole a :ProtonPumpInhibitor,
+        owl:NamedIndividual ;
+    rdfs:label "Omeprazole" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Gastroprotection ;
+    :rxnorm "7646" .
+
+:Osteoarthritis a owl:Class ;
+    rdfs:label "Osteoarthritis" ;
+    rdfs:subClassOf :Arthritis .
+
+:Paracetamol a :NonNSAIDAnalgesic,
+        owl:NamedIndividual ;
+    rdfs:label "Paracetamol (acetaminophen)" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Analgesic ;
+    :rxnorm "161" .
+
+:Patient_01 a :Patient,
+        owl:NamedIndividual ;
+    rdfs:label "Patient 01 - T2DM, normal renal function" ;
+    :hasCondition :T2DM ;
+    :hasEGFR 90.0 .
+
+:Patient_02 a :Patient,
+        owl:NamedIndividual ;
+    rdfs:label "Patient 02 - CKD stage 4 + T2DM" ;
+    :hasCondition :CKD,
+        :T2DM ;
+    :hasEGFR 22.0 .
+
+:Patient_03 a :Patient,
+        owl:NamedIndividual ;
+    rdfs:label "Patient 03 - PUD + osteoarthritis" ;
+    :hasCondition :OA,
+        :PUD ;
+    :hasEGFR 75.0 .
+
+:Patient_04 a :Patient,
+        owl:NamedIndividual ;
+    rdfs:label "Patient 04 - HTN + CKD stage 3 + RA" ;
+    :hasCondition :CKD,
+        :HTN,
+        :RA ;
+    :hasEGFR 42.0 .
+
+:PepticUlcerDisease a owl:Class ;
+    rdfs:label "Peptic ulcer disease" ;
+    rdfs:subClassOf :GIDisorder .
+
+:ProtonPumpInhibitor a owl:Class ;
+    rdfs:label "Proton pump inhibitor" ;
+    rdfs:subClassOf :GastroprotectiveAgent .
+
+:RheumatoidArthritis a owl:Class ;
+    rdfs:label "Rheumatoid arthritis" ;
+    rdfs:subClassOf :Arthritis .
+
+:Sitagliptin a :DPP4Inhibitor,
+        owl:NamedIndividual ;
+    rdfs:label "Sitagliptin" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Glucose ;
+    :rxnorm "593411" .
+
+:Sulfonylurea a owl:Class ;
+    rdfs:label "Sulfonylurea" ;
+    rdfs:subClassOf :AntidiabeticAgent .
+
+:Type2Diabetes a owl:Class ;
+    rdfs:label "Type 2 diabetes mellitus" ;
+    rdfs:subClassOf :MetabolicDisease .
+
+:Valsartan a :ARB,
+        owl:NamedIndividual ;
+    rdfs:label "Valsartan" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "69749" .
+
+:ACEInhibitor a owl:Class ;
+    rdfs:label "ACE inhibitor" ;
+    rdfs:subClassOf :RAASInhibitor .
+
+:ARB a owl:Class ;
+    rdfs:label "Angiotensin II receptor blocker" ;
+    rdfs:subClassOf :RAASInhibitor .
+
+:AnalgesicAgent a owl:Class ;
+    rdfs:label "Analgesic agent" ;
+    rdfs:subClassOf :Drug .
+
+:Arthritis a owl:Class ;
+    rdfs:label "Arthritis" ;
+    rdfs:subClassOf :MusculoskeletalDisease .
+
+:Contraindicated a :Severity,
+        owl:NamedIndividual ;
+    rdfs:label "CONTRAINDICATED" ;
+    :rank 3 .
+
+:DPP4Inhibitor a owl:Class ;
+    rdfs:label "DPP-4 inhibitor" ;
+    rdfs:subClassOf :AntidiabeticAgent .
+
+:Diuretic a owl:Class ;
+    rdfs:label "Diuretic" ;
+    rdfs:subClassOf :AntihypertensiveAgent .
+
+:HTN a :Hypertension,
+        owl:NamedIndividual ;
+    rdfs:label "Hypertension" ;
+    :mondo "MONDO:0000822" .
+
+:Hydrochlorothiazide a :Diuretic,
+        owl:NamedIndividual ;
+    rdfs:label "Hydrochlorothiazide" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "5487" .
+
+:Info a :Severity,
+        owl:NamedIndividual ;
+    rdfs:label "INFO" ;
+    :rank 1 .
+
+:Lisinopril a :ACEInhibitor,
+        owl:NamedIndividual ;
+    rdfs:label "Lisinopril" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_BloodPressure ;
+    :rxnorm "29046" .
+
+:NSAID a owl:Class ;
+    rdfs:label "NSAID" ;
+    rdfs:subClassOf :AnalgesicAgent ;
+    owl:disjointWith :NonNSAIDAnalgesic .
+
+:NonNSAIDAnalgesic a owl:Class ;
+    rdfs:label "Non-NSAID analgesic" ;
+    rdfs:subClassOf :AnalgesicAgent .
+
+:OA a :Osteoarthritis,
+        owl:NamedIndividual ;
+    rdfs:label "Osteoarthritis" ;
+    :mondo "MONDO:0005178" .
+
+:PUD a :PepticUlcerDisease,
+        owl:NamedIndividual ;
+    rdfs:label "Peptic ulcer disease" ;
+    :mondo "MONDO:0004247" .
+
+:RA a :RheumatoidArthritis,
+        owl:NamedIndividual ;
+    rdfs:label "Rheumatoid arthritis" ;
+    :mondo "MONDO:0008383" .
+
+:RAASInhibitor a owl:Class ;
+    rdfs:label "RAAS inhibitor" ;
+    rdfs:subClassOf :AntihypertensiveAgent .
+
+:CKD a :ChronicKidneyDisease,
+        owl:NamedIndividual ;
+    rdfs:label "Chronic kidney disease" ;
+    :mondo "MONDO:0005300" .
+
+:Ibuprofen a :NonselectiveNSAID,
+        owl:NamedIndividual ;
+    rdfs:label "Ibuprofen" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Analgesic ;
+    :rxnorm "5640" .
+
+:Metformin a :Biguanide,
+        owl:NamedIndividual ;
+    rdfs:label "Metformin" ;
+    :eligibleAsAlternative true ;
+    :inGroup :Group_Glucose ;
+    :rxnorm "6809" .
+
+:T2DM a :Type2Diabetes,
+        owl:NamedIndividual ;
+    rdfs:label "Type 2 diabetes mellitus" ;
+    :mondo "MONDO:0005148" .
+
+:Alert a owl:Class ;
+    rdfs:label "Safety alert" .
+
+:AntidiabeticAgent a owl:Class ;
+    rdfs:label "Antidiabetic agent" ;
+    rdfs:subClassOf :Drug .
+
+:AntihypertensiveAgent a owl:Class ;
+    rdfs:label "Antihypertensive agent" ;
+    rdfs:subClassOf :Drug .
+
+:NonselectiveNSAID a owl:Class ;
+    rdfs:label "Non-selective NSAID" ;
+    rdfs:subClassOf :NSAID .
+
+:Group_Glucose a :TherapeuticGroup,
+        owl:NamedIndividual ;
+    rdfs:label "Glucose lowering" .
+
+:Group_Analgesic a :TherapeuticGroup,
+        owl:NamedIndividual ;
+    rdfs:label "Pain / analgesia" .
+
+:Severity a owl:Class ;
+    rdfs:label "Severity" .
+
+:TherapeuticGroup a owl:Class ;
+    rdfs:label "Therapeutic group" ;
+    rdfs:comment "Drugs in the same group may substitute for each other when suggesting alternatives." .
+
+:DiseaseCondition a owl:Class ;
+    rdfs:label "Disease condition" .
+
+:Group_BloodPressure a :TherapeuticGroup,
+        owl:NamedIndividual ;
+    rdfs:label "Blood-pressure lowering" .
+
+:Warning a :Severity,
+        owl:NamedIndividual ;
+    rdfs:label "WARNING" ;
+    :rank 2 .
+
+:Drug a owl:Class ;
+    rdfs:label "Drug" .
+
+:Patient a owl:Class ;
+    rdfs:label "Patient" .
+
+:Prescription a owl:Class ;
+    rdfs:label "Prescription" ;
+    rdfs:comment "A regimen of one or more drugs for one patient. The unit that rules classify." .
+
+:ClinicalRule a owl:Class ;
+    rdfs:label "Clinical rule" .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Patient :Prescription :Drug :DiseaseCondition :ClinicalRule :Severity :TherapeuticGroup :Alert ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :Contraindicated :Warning :Info ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :Ibuprofen :Naproxen :Ketoprofen :Meloxicam :Celecoxib :Paracetamol :Metformin :Sitagliptin :Linagliptin :InsulinGlargine :Glibenclamide :Lisinopril :Enalapril :Losartan :Valsartan :Hydrochlorothiazide :Furosemide :Amlodipine :Atenolol :Omeprazole ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :CKD :PUD :T2DM :HTN :OA :RA :LD ) .
+
