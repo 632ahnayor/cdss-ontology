@@ -1,48 +1,66 @@
-# CDSS Ontology Backend
+# CDSS Keamanan Resep berbasis Ontologi
 
-Backend dummy FastAPI untuk prototipe Clinical Decision Support System.
-`POST /api/evaluate` saat ini mengembalikan respons contoh dan belum menjalankan
-inferensi. Mesin aturan akan ditambahkan pada tugas berikutnya.
+Proyek akhir mata kuliah *Knowledge-Based System Engineering*.
 
-## Persyaratan
+| NRP | Nama | Tanggung jawab |
+|---|---|---|
+| 5025241115 | Royan Habibi Alfatih | Ontologi, sumber pengetahuan |
+| 5025241111 | Hanif Aqil Janardana | Backend, aturan, alternatif |
+| 5025241106 | Joaquin Fairuz Nawfal Ismono | UI, kasus uji, evaluasi |
 
-- Python 3.11 atau lebih baru
-- Windows, Linux, atau macOS
+Sistem ini adalah *Clinical Decision Support System* (CDSS) untuk memeriksa keamanan resep. Sistem mencocokkan obat yang diresepkan dengan kondisi pasien, eGFR, dan ALT, lalu memberi peringatan dengan tiga tingkat: CONTRAINDICATED, WARNING, atau INFO. Untuk obat yang bermasalah, sistem menyarankan alternatif dari kelompok terapi yang sama. Sistem ini dibuat untuk tujuan pembelajaran, sehingga hasilnya tidak bisa dipakai untuk keputusan klinis nyata.
 
-## Instalasi dan menjalankan
+## Representasi pengetahuan
+- **Ontologi OWL 2 DL** (Turtle) di `ontology/cdss.ttl`. Isinya:
+  - 20 obat dengan kode RxNorm
+  - 7 kondisi dengan kode MONDO
+  - eGFR dan ALT dengan kode LOINC
+  - hierarki kelas obat
+- **9 aturan klinis (R1–R9)**, dijalankan sebagai SPARQL UPDATE. Setiap aturan punya sumber berupa label obat DailyMed, KDIGO 2024, atau Lapi et al. (BMJ 2013). Rinciannya ada di `docs/traceability.md`.
+- **Reasoner HermiT** (di Protégé) dipakai untuk memeriksa konsistensi dan inferensi subkelas.
 
-### Windows (PowerShell)
-
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt -r requirements-dev.txt
-uvicorn app.main:app --reload
+## Struktur repo
 ```
-
-### Linux atau macOS
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt -r requirements-dev.txt
-uvicorn app.main:app --reload
+cdss-kbse/
+├── README.md
+├── requirements.txt                   # dependensi Python
+├── .gitignore
+├── ontology/                          # basis pengetahuan (A)
+│   ├── cdss.ttl                       # ontologi utama: kelas, obat, kondisi, aturan R1–R9
+│   ├── demo-patients.ttl              # 4 pasien demo (data saja, tanpa kelas/aturan)
+│   ├── cdss-protege.ttl               # gabungan keduanya (hasil generate), buka ini di Protégé
+│   └── snap-demo-queries.md           # query SNAP SPARQL S1–S5 dan hasil yang diharapkan
+├── app/                               # backend (B)
+│   ├── main.py                        # endpoint FastAPI
+│   ├── store.py                       # memuat ontologi ke rdflib, menjalankan query/update
+│   ├── rules.py                       # aturan R1–R9 sebagai SPARQL UPDATE
+│   ├── alternatives.py                # simulasi substitusi obat
+│   ├── checks.py                      # pengecekan data yang hilang
+│   └── static/                        # antarmuka web HTML/JS (C)
+├── tests/                             # kasus uji (C)
+│   ├── cases.json                     # kasus uji berlabel
+│   └── test_api.py                    # pytest terhadap endpoint
+├── evaluation/                        # evaluasi (C)
+│   ├── evaluate.py                    # menghitung metrik dari kasus uji
+│   └── results.md                     # hasil evaluasi
+└── docs/
+    ├── competency-questions.md        # CQ1–CQ9 dan query SPARQL-nya
+    ├── traceability.md                # sumber dan bukti untuk tiap aturan
+    ├── img/                           # diagram dan tangkapan layar
+    └── laporan.pdf                    # laporan akhir
 ```
+Folder `app/`, `tests/`, dan `evaluation/` masih kerangka (**menunggu backend/frontend**).
 
-Buka `http://localhost:8000`. Untuk mengakses dari perangkat lain pada jaringan
-sama, jalankan `uvicorn app.main:app --reload --host 0.0.0.0`.
+## Membuka ontologi di Protégé
+1. Buka `ontology/cdss-protege.ttl`.
+2. Pilih reasoner HermiT, lalu klik **Start reasoner**.
+3. Buka tab SNAP SPARQL dan jalankan query dari `ontology/snap-demo-queries.md`.
 
-## Endpoint
+## Menjalankan aplikasi
+**Menunggu backend.**
 
-- `POST /api/evaluate` - evaluasi dummy berdasarkan skenario contoh
-- `GET /api/catalog` - katalog obat dan kondisi dummy
-- `GET /api/rules` - daftar aturan R1-R8
-- `POST /api/sparql` - query SPARQL SELECT atau ASK
-- `GET /` - UI statis bila tersedia, atau halaman backend dummy
+## Menjalankan tes dan evaluasi
+**Menunggu backend/frontend.**
 
-## Pengujian
-
-```bash
-pytest -q tests/backend
-pytest -q
-```
+## Demo
+**Menunggu frontend.** (tautan video)
