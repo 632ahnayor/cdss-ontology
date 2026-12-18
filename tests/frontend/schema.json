@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdss.local/schemas/test-case.schema.json",
+  "title": "CDSS test cases",
+  "description": "Format test case milik Role C. Satu berkas berisi array test case; setiap kasus hanya memakai kunci yang disepakati pada Kontrak 3.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "category", "input", "expected", "label_source"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^TC-[0-9]{2}$",
+        "description": "ID unik, mis. TC-07."
+      },
+      "category": {
+        "type": "string",
+        "enum": ["positive", "negative", "boundary", "multi_rule", "missing_data", "hierarchy"]
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Penjelasan singkat kasus (opsional, sesuai Kontrak 3 versi lengkap)."
+      },
+      "demo_patient": {
+        "type": "string",
+        "enum": ["P01", "P02", "P03", "P04"],
+        "description": "Penanda opsional untuk empat pasien demo 01-04; ontology/build.py dapat memilih kasus bertanda ini."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["conditions", "drugs", "egfr", "alt"],
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true,
+            "description": "ID kondisi persis seperti nama lokal di ontologi."
+          },
+          "drugs": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Minimal satu obat; daftar kosong harus ditolak API dengan HTTP 422, sehingga tidak dipakai sebagai kasus evaluasi."
+          },
+          "egfr": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "mL/min/1.73 m2. null berarti tidak diukur, bukan 0."
+          },
+          "alt": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "U/L. null berarti tidak diukur, bukan 0."
+          }
+        }
+      },
+      "expected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "rules", "must_not_fire"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["UNSAFE", "CAUTION", "SAFE"]
+          },
+          "rules": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^R[1-9]$"},
+            "uniqueItems": true,
+            "description": "Aturan yang wajib muncul pada alert untuk input ini."
+          },
+          "must_not_fire": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^R[1-9]$"},
+            "uniqueItems": true,
+            "description": "Aturan yang tidak boleh muncul; dipakai untuk mengunci batas dan negasi."
+          },
+          "safe_alternatives_include": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true,
+            "description": "Obat yang harus muncul sebagai kandidat aman (SAFE atau SAFE_WITH_NOTE) pada alternatif; opsional."
+          }
+        }
+      },
+      "label_source": {
+        "type": "string",
+        "minLength": 20,
+        "description": "Kutipan/rujukan guideline yang menjadi dasar label, bukan ringkasan kode aturan."
+      }
+    }
+  }
+}
