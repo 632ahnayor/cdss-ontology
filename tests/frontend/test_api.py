@@ -20,7 +20,7 @@ from typing import Any
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CASES_PATH = ROOT / "tests" / "cases.json"
 SCHEMA_PATH = ROOT / "tests" / "schema.json"
 STATIC_DIR = ROOT / "app" / "static"
