@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CDSS untuk memeriksa keamanan resep terhadap kondisi pasien menggunakan ontologi OWL dan 8 aturan klinis.">
+  <meta name="description" content="CDSS untuk memeriksa keamanan resep terhadap kondisi pasien menggunakan ontologi OWL dan 9 aturan klinis.">
   <meta name="theme-color" content="#0f766e">
   <title>CDSS — Pemeriksaan Keamanan Resep</title>
   <link rel="stylesheet" href="styles.css">
@@ -59,9 +59,10 @@
         <p class="eyebrow">Pemeriksaan resep berbasis ontologi</p>
         <h1>Periksa keamanan resep pasien</h1>
         <p class="lede">
-          Masukkan kondisi, obat, dan laboratorium. Sistem menjalankan 8 aturan klinis
+          Masukkan kondisi, obat, dan laboratorium. Sistem menjalankan 9 aturan klinis
           terhadap ontologi OWL lalu mengembalikan status <strong>UNSAFE</strong>,
-          <strong>CAUTION</strong>, atau <strong>SAFE</strong>.
+          <strong>CAUTION</strong>, atau <strong>SAFE</strong> (alert <code>INFO</code>
+          tetap berstatus <strong>SAFE</strong>).
         </p>
       </div>
 
@@ -191,7 +192,7 @@
         <p class="eyebrow">Basis pengetahuan</p>
         <h1>Aturan, katalog, dan SPARQL</h1>
         <p class="lede">
-          Lihat 8 aturan klinis, kosakata ontologi yang tersedia, dan jalankan query
+          Lihat 9 aturan klinis, kosakata ontologi yang tersedia, dan jalankan query
           baca-saja ke store <code>rdflib</code>.
         </p>
       </div>
@@ -200,7 +201,7 @@
         <section class="card knowledge-card knowledge-card--wide">
           <div class="card-head">
             <div>
-              <h2>Aturan klinis R1–R8</h2>
+              <h2>Aturan klinis R1–R9</h2>
               <p>Sumber kebenaran: <code>GET /api/rules</code>.</p>
             </div>
             <button class="btn btn-quiet" id="reloadRulesBtn" type="button">Muat ulang</button>
@@ -246,7 +247,7 @@
   </main>
 
   <footer class="footer">
-    <p><strong>CDSS</strong> · Kelompok Lima · Ontologi OWL 2 + 8 aturan klinis</p>
+    <p><strong>CDSS</strong> · Kelompok Lima · Ontologi OWL 2 + 9 aturan klinis</p>
     <p>Prototipe akademik, bukan pengganti penilaian klinis.</p>
   </footer>
 

@@ -43,12 +43,12 @@ aturan (Role B) atau pembuat ontologi (Role A).
 
 | Label status | Jumlah |
 | :--- | ---: |
-| UNSAFE | 15 |
-| CAUTION | 8 |
-| SAFE | 7 |
+| UNSAFE | 4 |
+| CAUTION | 16 |
+| SAFE | 10 |
 
-Cakupan aturan wajib: R1 (3 kasus), R2 (4), R3 (3), R4 (3), R5 (4), R6 (2),
-R7 (5), R8 (4).
+Cakupan aturan wajib: R1 (4 kasus), R2 (3), R3 (3), R4 (5), R5 (3), R6 (2),
+R7 (2), R8 (2), R9 (4).
 
 ## 3. Metrik yang dilaporkan
 
@@ -57,7 +57,7 @@ R7 (5), R8 (4).
 3. **Deteksi biner**:
    - UNSAFE sebagai positif (metrik keselamatan paling kritis);
    - resep ber-alert (UNSAFE atau CAUTION) sebagai positif.
-4. **Metrik per aturan R1–R8** dari himpunan `alerts[].rule`. `expected.rules`
+4. **Metrik per aturan R1–R9** dari himpunan `alerts[].rule`. `expected.rules`
    bersifat wajib muncul, sehingga alert tambahan dihitung sebagai false
    positive.
 5. **Pelanggaran `must_not_fire`** untuk mengunci batas ambang.
@@ -91,7 +91,7 @@ Salin angka dari `results.md` ke Bab 4.5 laporan. Bagian yang wajib diperbarui:
 
 ## 6. Batasan
 
-- n = 30 kasus; cukup untuk regresi kontrak, belum untuk klaim performa klinis.
+- n = 30 kasus, termasuk 4 kasus R9; cukup untuk regresi kontrak, belum untuk klaim performa klinis.
 - Satu pelabel (C) plus satu pemeriksa (A); belum ada validasi pakar independen.
   Bila tidak ada apoteker/dokter, tulis sebagai keterbatasan di Bab 2.4/Bab 5.
 - Kasus memakai ID ontologi; perubahan kosakata oleh Role A memerlukan

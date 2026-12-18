@@ -31,7 +31,8 @@ SCHEMA: dict[str, Any] = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 VALID_STATUS = {"UNSAFE", "CAUTION", "SAFE"}
 VALID_SEVERITY = {"CONTRAINDICATED", "WARNING", "INFO"}
 VALID_VERDICT = {"SAFE", "SAFE_WITH_NOTE", "REJECTED"}
-RULE_RE = re.compile(r"^R[1-8]$")
+RULE_RE = re.compile(r"^R[1-9]$")
+ALL_RULES = {f"R{i}" for i in range(1, 10)}
 CATEGORIES = {"positive", "negative", "boundary", "multi_rule", "missing_data", "hierarchy"}
 
 
@@ -107,8 +108,8 @@ def test_cases_are_structurally_valid_without_jsonschema() -> None:
         assert re.fullmatch(r"TC-[0-9]{2}", case["id"]), case["id"]
         assert case["category"] in CATEGORIES
         assert case["expected"]["status"] in VALID_STATUS
-        assert set(case["expected"]["rules"]) <= {f"R{i}" for i in range(1, 9)}
-        assert set(case["expected"]["must_not_fire"]) <= {f"R{i}" for i in range(1, 9)}
+        assert set(case["expected"]["rules"]) <= ALL_RULES
+        assert set(case["expected"]["must_not_fire"]) <= ALL_RULES
         assert not (set(case["expected"]["rules"]) & set(case["expected"]["must_not_fire"]))
         assert case["input"]["drugs"], f"{case['id']}: daftar obat kosong bukan kasus evaluasi (API 422)."
         assert case["input"]["egfr"] is None or case["input"]["egfr"] >= 0
@@ -119,7 +120,22 @@ def test_cases_are_structurally_valid_without_jsonschema() -> None:
 def test_all_categories_and_rules_are_covered() -> None:
     assert {case["category"] for case in CASES} == CATEGORIES
     covered = {rule for case in CASES for rule in case["expected"]["rules"]}
-    assert covered == {f"R{i}" for i in range(1, 9)}, f"Aturan belum tercakup: {sorted(covered)}"
+    assert covered == ALL_RULES, f"Aturan belum tercakup: {sorted(covered)}"
+
+
+def test_r9_has_three_to_four_cases() -> None:
+    r9_cases = [case["id"] for case in CASES if "R9" in case["expected"]["rules"]]
+    assert 3 <= len(r9_cases) <= 4, f"R9 harus punya 3-4 kasus, ditemukan {r9_cases}"
+
+
+def test_demo_patients_01_to_04_map_to_cases() -> None:
+    mapped = {
+        case["demo_patient"]: case["id"]
+        for case in CASES
+        if "demo_patient" in case
+    }
+    assert set(mapped) == {"P01", "P02", "P03", "P04"}, f"Pasien demo tidak lengkap: {mapped}"
+    assert len(mapped) == 4
 
 
 def test_static_ui_files_exist() -> None:
@@ -208,16 +224,27 @@ def test_safe_case_has_no_alerts_and_no_missing_data(client: Any) -> None:
     assert body["missing_data"] == []
 
 
+def test_info_only_r8_keeps_safe_status(client: Any) -> None:
+    case = next(item for item in CASES if item["id"] == "TC-19")
+    body = evaluate(client, case["input"]).json()
+    assert body["status"] == "SAFE", "Alert INFO saja tidak boleh menaikkan status ke CAUTION."
+    assert [alert["rule"] for alert in body["alerts"]] == ["R8"]
+    assert body["alerts"][0]["severity"] == "INFO"
+
+
 def test_null_egfr_is_not_coerced_to_zero(client: Any) -> None:
     payload = {"conditions": ["T2DM"], "drugs": ["Metformin"], "egfr": None, "alt": None}
     response = evaluate(client, payload)
     assert response.status_code == 200, response.text
     body = response.json()
     fired = fired_rules(body)
-    assert "R1" not in fired and "R2" not in fired, "null tidak boleh diperlakukan sebagai 0."
-    assert body["status"] in {"SAFE", "CAUTION"}
-    assert body["missing_data"], "eGFR null harus dilaporkan pada missing_data."
-    assert "egfr" in json.dumps(body["missing_data"]).lower()
+    assert "R1" not in fired and "R2" not in fired and "R9" not in fired, (
+        "null tidak boleh diperlakukan sebagai 0/true."
+    )
+    assert body["status"] == "SAFE", "Data hilang saja tidak mengubah status menjadi CAUTION/UNSAFE."
+    assert "egfr" in body["missing_data"] and "alt" in body["missing_data"], (
+        "eGFR dan ALT null harus dilaporkan pada missing_data."
+    )
 
 
 @pytest.mark.parametrize(
@@ -243,11 +270,11 @@ def test_catalog_endpoint(client: Any) -> None:
     assert json.dumps(body).strip() not in {"{}", "[]"}, "Katalog tidak boleh kosong."
 
 
-def test_rules_endpoint_exposes_all_eight_rules(client: Any) -> None:
+def test_rules_endpoint_exposes_all_nine_rules(client: Any) -> None:
     response = client.get("/api/rules")
     assert response.status_code == 200
     ids = rule_ids_from_catalog(response.json())
-    assert {f"R{i}" for i in range(1, 9)} <= ids, f"Aturan hilang: {sorted(ids)}"
+    assert ALL_RULES <= ids, f"Aturan hilang: {sorted(ALL_RULES - ids)}"
 
 
 def test_sparql_endpoint_is_read_only(client: Any) -> None:

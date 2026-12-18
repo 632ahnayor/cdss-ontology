@@ -637,11 +637,16 @@
   function describeStatus(data) {
     var meta = STATUS_META[data.status];
     var base = meta ? meta.sub : "Status tidak dikenali.";
-    if (data.status === "SAFE" && data.missing_data.length) {
-      return "Tidak ada aturan yang terpicu, tetapi sebagian data belum lengkap.";
-    }
-    if (data.status === "CAUTION" && !data.alerts.length && data.missing_data.length) {
-      return "Data yang diperlukan belum lengkap; keamanan resep belum dapat dipastikan.";
+    if (data.status === "SAFE") {
+      if (data.alerts.length && data.missing_data.length) {
+        return "Hanya alert informasi yang muncul; sebagian data belum lengkap.";
+      }
+      if (data.alerts.length) {
+        return "Tidak ada peringatan atau kontraindikasi; hanya alert informasi yang ditampilkan.";
+      }
+      if (data.missing_data.length) {
+        return "Tidak ada aturan yang terpicu, tetapi sebagian data belum lengkap.";
+      }
     }
     return base;
   }
@@ -729,7 +734,8 @@
     data.alerts.slice().sort(function (a, b) {
       var left = SEVERITY_ORDER[a.severity] === undefined ? 9 : SEVERITY_ORDER[a.severity];
       var right = SEVERITY_ORDER[b.severity] === undefined ? 9 : SEVERITY_ORDER[b.severity];
-      return left - right;
+      if (left !== right) return left - right;
+      return String(a.rule || "").localeCompare(String(b.rule || ""), undefined, { numeric: true });
     }).forEach(function (alert) {
       list.append(alertCard(alert));
     });
@@ -784,19 +790,26 @@
         card.append(list);
       }
 
-      var otherAlerts = data.alerts.filter(function (alert) {
-        var drugs = Array.isArray(alert.drugs) ? alert.drugs.map(formatDrug) : [];
-        return !drugs.some(function (drug) { return sameName(drug, group.replaces); });
-      });
-      if (data.status !== "SAFE" && otherAlerts.length) {
+      // Backend baru mengirim remaining_alerts per grup; fallback untuk
+      // respons lama yang belum menyertakannya.
+      var remaining = Array.isArray(group.remaining_alerts)
+        ? group.remaining_alerts
+        : data.alerts.filter(function (alert) {
+            var drugs = Array.isArray(alert.drugs) ? alert.drugs.map(formatDrug) : [];
+            return !drugs.some(function (drug) { return sameName(drug, group.replaces); });
+          }).map(function (alert) {
+            return { rule: alert.rule, drugs: alert.drugs || [] };
+          });
+      if (remaining.length) {
         var callout = el("div", "callout callout--warn");
-        var summary = otherAlerts.map(function (alert) {
+        var summary = remaining.map(function (alert) {
           var drugs = Array.isArray(alert.drugs) ? alert.drugs.map(formatDrug).join(", ") : "";
           return (alert.rule || "?") + (drugs ? " (" + drugs + ")" : "");
         }).join(", ");
-        callout.append(el("p", null,
-          "Mengganti " + formatDrug(group.replaces) + " belum membuat seluruh resep aman. " +
-          "Peringatan lain masih berlaku: " + summary + "."));
+        var lead = data.status !== "SAFE"
+          ? "Mengganti " + formatDrug(group.replaces) + " belum membuat seluruh resep aman. "
+          : "Mengganti " + formatDrug(group.replaces) + " masih menyisakan alert lain. ";
+        callout.append(el("p", null, lead + "Alert lain yang masih berlaku: " + summary + "."));
         card.append(callout);
       }
 

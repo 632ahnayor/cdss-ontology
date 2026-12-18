@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CASES = ROOT / "tests" / "cases.json"
 DEFAULT_OUT = ROOT / "evaluation"
 STATUSES = ["UNSAFE", "CAUTION", "SAFE"]
-RULES = [f"R{i}" for i in range(1, 9)]
+RULES = [f"R{i}" for i in range(1, 10)]
 VALID_STATUS = set(STATUSES)
 VALID_RULES = set(RULES)
 
@@ -521,7 +521,7 @@ def write_results_md(
     if metrics["unknown_rules"]:
         add("## 10. Peringatan")
         add("")
-        add(f"- Rule ID di luar R1–R8 pada respons: {', '.join(metrics['unknown_rules'])}")
+        add(f"- Rule ID di luar R1–R9 pada respons: {', '.join(metrics['unknown_rules'])}")
         add("")
     if metrics["must_not_fire_violations"]:
         add(f"- Kasus yang melanggar `must_not_fire`: {len(metrics['must_not_fire_violations'])}")

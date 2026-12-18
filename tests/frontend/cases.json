@@ -1,0 +1,490 @@
+[
+  {
+    "id": "TC-01",
+    "category": "positive",
+    "demo_patient": "P02",
+    "description": "Pasien demo 02: Metformin + CKD/T2DM dengan eGFR 22 memicu kontraindikasi R1.",
+    "input": {
+      "conditions": ["CKD", "T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 22.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1"],
+      "must_not_fire": ["R2", "R9"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 4 Kontraindikasi, 2.3, 8.6: metformin dikontraindikasikan pada eGFR < 30 mL/min/1.73 m2 karena risiko asidosis laktat."
+  },
+  {
+    "id": "TC-02",
+    "category": "positive",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 40.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R2"],
+      "must_not_fire": ["R1", "R9"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 2.3 dan 5.1: memulai metformin tidak dianjurkan pada eGFR 30-45; bila sudah dipakai dan eGFR turun < 45, nilai ulang manfaat-risiko."
+  },
+  {
+    "id": "TC-03",
+    "category": "positive",
+    "input": {
+      "conditions": ["PUD", "OA"],
+      "drugs": ["Meloxicam"],
+      "egfr": 90.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R3"],
+      "must_not_fire": ["R4", "R5", "R6"]
+    },
+    "label_source": "Label ibuprofen tablet (Strides, rev. 04/2021) Boxed Warning dan Warnings-Gastrointestinal Effects: NSAID meningkatkan risiko perdarahan, ulserasi, dan perforasi GI; riwayat ulkus peptikum memerlukan kehati-hatian ekstrem dan pertimbangan alternatif non-NSAID."
+  },
+  {
+    "id": "TC-04",
+    "category": "positive",
+    "input": {
+      "conditions": ["CKD"],
+      "drugs": ["Meloxicam"],
+      "egfr": 55.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R4"],
+      "must_not_fire": ["R1", "R2", "R3", "R5", "R6"]
+    },
+    "label_source": "Label ibuprofen tablet (Strides, rev. 04/2021) Warnings-Renal Effects dan Precautions-Advanced Renal Disease; KDIGO 2024 CKD Guideline Bab 4 PP 4.1.1, 4.1.3, Tabel 31: NSAID tidak dianjurkan pada penyakit ginjal lanjut dan pada CKD manfaat-risiko harus ditimbang."
+  },
+  {
+    "id": "TC-05",
+    "category": "positive",
+    "input": {
+      "conditions": ["HTN"],
+      "drugs": ["Lisinopril", "Hydrochlorothiazide", "Ibuprofen"],
+      "egfr": 60.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R5"],
+      "must_not_fire": ["R4", "R6"]
+    },
+    "label_source": "Lapi F dkk., BMJ 2013;346:e8525: kombinasi ACE inhibitor/ARB, diuretik, dan NSAID meningkatkan laju AKI (RR 1,31; IK95% 1,12-1,53) dan tertinggi pada 30 hari pertama; label losartan (Lupin, rev. 06/2026) bagian 7.3 juga memperingatkan interaksi NSAID."
+  },
+  {
+    "id": "TC-06",
+    "category": "positive",
+    "input": {
+      "conditions": ["HTN"],
+      "drugs": ["Losartan", "Ibuprofen"],
+      "egfr": 60.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R6"],
+      "must_not_fire": ["R4", "R5"]
+    },
+    "label_source": "Label ibuprofen tablet (Strides, rev. 04/2021) Drug Interactions-ACE-inhibitors dan Warnings-Renal Effects; label losartan (Lupin, rev. 06/2026) bagian 7.3 dan 5.3: NSAID melemahkan efek antihipertensi ACE inhibitor/ARB dan dapat memperburuk fungsi ginjal sehingga tekanan darah dan fungsi ginjal perlu dipantau."
+  },
+  {
+    "id": "TC-07",
+    "category": "positive",
+    "input": {
+      "conditions": [],
+      "drugs": ["Paracetamol"],
+      "egfr": 90.0,
+      "alt": 150.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R7"],
+      "must_not_fire": ["R9"]
+    },
+    "label_source": "Label OTC acetaminophen 500 mg (Medline, SPL 06/2026) Liver warning dan Ask a doctor: kerusakan hati berat dapat terjadi pada dosis > 4 g/hari atau penyakit hati; ambang ALT > 120 U/L adalah asumsi tim (3 x ULN 40 U/L) untuk bukti laboratorium gangguan hati."
+  },
+  {
+    "id": "TC-08",
+    "category": "positive",
+    "input": {
+      "conditions": ["LD", "T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 90.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R9"],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) Boxed Warning, bagian 5.1 Lactic Acidosis-Hepatic Impairment, dan 8.7 Hepatic Impairment: hindari metformin bila ada bukti klinis atau laboratorium penyakit hati karena pembersihan laktat menurun."
+  },
+  {
+    "id": "TC-09",
+    "category": "negative",
+    "demo_patient": "P01",
+    "description": "Pasien demo 01: Metformin dengan eGFR 60 dan ALT normal tidak memicu aturan.",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 60.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R1", "R2", "R9"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 2.3 dan 5.1: pada eGFR >= 45 mL/min/1.73 m2 tidak diperlukan pembatasan dosis; ALT 25 U/L normal dan tidak memenuhi ambang gangguan hati."
+  },
+  {
+    "id": "TC-10",
+    "category": "negative",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 60.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R8"]
+    },
+    "label_source": "Label sitagliptin tablet (Zydus, rev. 11/2026) bagian 2.2 Renal Impairment dan 8.6: penyesuaian dosis hanya diperlukan bila eGFR < 45 mL/min/1.73 m2; pada eGFR 60 tidak ada penyesuaian dosis."
+  },
+  {
+    "id": "TC-11",
+    "category": "negative",
+    "input": {
+      "conditions": ["OA"],
+      "drugs": ["Meloxicam"],
+      "egfr": 90.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R3", "R4", "R5", "R6"]
+    },
+    "label_source": "Label ibuprofen tablet (Strides, rev. 04/2021) dan KDIGO 2024 CKD Guideline Bab 4: NSAID dapat dipakai pada nyeri osteoarthritis tanpa ulkus peptikum, CKD, gangguan ginjal lanjut, atau kombinasi RAAS inhibitor/diuretik; gunakan dosis efektif terendah."
+  },
+  {
+    "id": "TC-12",
+    "category": "negative",
+    "input": {
+      "conditions": [],
+      "drugs": ["Paracetamol"],
+      "egfr": 90.0,
+      "alt": 30.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R7", "R9"]
+    },
+    "label_source": "Label OTC acetaminophen 500 mg (Medline, SPL 06/2026) Liver warning: ALT 30 U/L berada di bawah ambang 3 x ULN (120 U/L) dan tidak ada penyakit hati, sehingga peringatan hati R7 tidak berlaku."
+  },
+  {
+    "id": "TC-13",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 29.9,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1"],
+      "must_not_fire": ["R2", "R9"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 4: ambang kontraindikasi adalah eGFR < 30 mL/min/1.73 m2; nilai 29,9 berada di bawah ambang sehingga R1 berlaku dan R2 tidak."
+  },
+  {
+    "id": "TC-14",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 30.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R2"],
+      "must_not_fire": ["R1", "R9"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 2.3 dan 5.1: batas bawah rentang 30 <= eGFR < 45 inklusif; eGFR 30,0 tidak lagi memenuhi kontraindikasi R1 tetapi masuk peringatan R2."
+  },
+  {
+    "id": "TC-15",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 45.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R1", "R2", "R9"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 2.3: eGFR 45 mL/min/1.73 m2 adalah batas atas rentang 30 <= eGFR < 45; pada nilai tepat 45,0 peringatan R2 tidak lagi berlaku."
+  },
+  {
+    "id": "TC-16",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 90.0,
+      "alt": 120.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R1", "R2", "R9"]
+    },
+    "label_source": "Ambang ALT > 120 U/L adalah asumsi tim (3 x ULN 40 U/L) yang dipakai pada R7 dan R9; label metformin (Aurobindo, rev. 07/2026) bagian 5.1 dan 8.7 menyebut gangguan hati. Nilai tepat 120,0 belum melewati ambang sehingga R9 tidak berlaku."
+  },
+  {
+    "id": "TC-17",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 90.0,
+      "alt": 120.1
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R9"],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "Label metformin HCl tablet salut selaput (Aurobindo, rev. 07/2026) bagian 5.1 dan 8.7: ALT > 120 U/L (asumsi tim 3 x ULN 40 U/L) merupakan bukti laboratorium gangguan hati; nilai 120,1 sudah melewati ambang R9."
+  },
+  {
+    "id": "TC-18",
+    "category": "boundary",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 45.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R8"]
+    },
+    "label_source": "Label sitagliptin tablet (Zydus, rev. 11/2026) bagian 2.2 dan 8.6: penyesuaian dosis berlaku bila eGFR < 45 mL/min/1.73 m2; nilai tepat 45,0 tidak memenuhi ambang R8."
+  },
+  {
+    "id": "TC-19",
+    "category": "boundary",
+    "demo_patient": "P03",
+    "description": "Pasien demo 03: Sitagliptin dengan eGFR 44,9 memicu R8 INFO; status tetap SAFE.",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": 44.9,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": ["R8"],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "Label sitagliptin tablet (Zydus, rev. 11/2026) bagian 2.2 dan 8.6: eGFR 44,9 berada di bawah 45 sehingga dosis perlu diturunkan (50 mg harian pada eGFR 30-<45); ini hanya informasi dosis (INFO), bukan kontraindikasi atau peringatan."
+  },
+  {
+    "id": "TC-20",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin", "Sitagliptin"],
+      "egfr": 25.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1", "R8"],
+      "must_not_fire": ["R2", "R9"]
+    },
+    "label_source": "Label metformin (Aurobindo, rev. 07/2026) bagian 4: kontraindikasi pada eGFR < 30 (R1). Label sitagliptin (Zydus, rev. 11/2026) bagian 2.2: dosis diturunkan pada eGFR < 45 (R8, INFO). Status keseluruhan mengikuti alert terberat, yaitu kontraindikasi R1."
+  },
+  {
+    "id": "TC-21",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["CKD", "T2DM"],
+      "drugs": ["Metformin", "Ibuprofen"],
+      "egfr": 40.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R2", "R4"],
+      "must_not_fire": ["R1", "R3", "R5", "R6", "R9"]
+    },
+    "label_source": "Label metformin (Aurobindo, rev. 07/2026) bagian 2.3: eGFR 40 memerlukan kehati-hatian (R2). Label ibuprofen (Strides, rev. 04/2021) Warnings-Renal Effects dan KDIGO 2024 Bab 4: NSAID pada CKD memerlukan pertimbangan manfaat-risiko (R4). Keduanya WARNING sehingga status CAUTION."
+  },
+  {
+    "id": "TC-22",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["CKD", "PUD"],
+      "drugs": ["Meloxicam", "Paracetamol"],
+      "egfr": 40.0,
+      "alt": 130.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R3", "R4", "R7"],
+      "must_not_fire": ["R1", "R2", "R5", "R6", "R8", "R9"]
+    },
+    "label_source": "Label ibuprofen (Strides, rev. 04/2021) Boxed Warning GI dan Warnings-Renal Effects: Meloxicam sebagai NSAID memicu R3 pada PUD dan R4 pada CKD. Label acetaminophen (Medline, SPL 06/2026) Liver warning dengan asumsi tim ALT > 120 U/L: ALT 130 memicu R7. Semua WARNING sehingga status CAUTION."
+  },
+  {
+    "id": "TC-23",
+    "category": "multi_rule",
+    "demo_patient": "P04",
+    "description": "Pasien demo 04: CKD dengan Lisinopril + Hidroklorotiazid + Ibuprofen memicu R4 dan R5.",
+    "input": {
+      "conditions": ["CKD", "HTN", "RA"],
+      "drugs": ["Lisinopril", "Hydrochlorothiazide", "Ibuprofen"],
+      "egfr": 42.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R4", "R5"],
+      "must_not_fire": ["R3", "R6"]
+    },
+    "label_source": "KDIGO 2024 CKD Guideline Bab 4 dan label ibuprofen (Strides, rev. 04/2021) Warnings-Renal Effects: NSAID pada CKD memicu R4. Lapi dkk. BMJ 2013;346:e8525 dan label losartan (Lupin, rev. 06/2026) bagian 7.3: ACE inhibitor + diuretik + NSAID memicu R5. Diuretik hadir sehingga R6 tidak berlaku."
+  },
+  {
+    "id": "TC-24",
+    "category": "multi_rule",
+    "input": {
+      "conditions": ["CKD", "LD", "T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 25.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "UNSAFE",
+      "rules": ["R1", "R9"],
+      "must_not_fire": ["R2"]
+    },
+    "label_source": "Label metformin (Aurobindo, rev. 07/2026) bagian 4: eGFR 25 adalah kontraindikasi R1. Bagian Boxed Warning, 5.1, dan 8.7: penyakit hati merupakan alasan menghindari metformin (R9) walaupun ALT tidak diukur. Kontraindikasi R1 menentukan status UNSAFE."
+  },
+  {
+    "id": "TC-25",
+    "category": "missing_data",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": null,
+      "alt": null
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R1", "R2", "R9"]
+    },
+    "label_source": "Label metformin (Aurobindo, rev. 07/2026) bagian 2.3, 5.1, 8.6, 8.7: keputusan keamanan memerlukan eGFR dan ALT; nilai laboratorium kosong adalah null, bukan 0 atau normal, sehingga aturan numerik tidak boleh terpicu dan data hilang dilaporkan."
+  },
+  {
+    "id": "TC-26",
+    "category": "missing_data",
+    "input": {
+      "conditions": ["T2DM"],
+      "drugs": ["Sitagliptin"],
+      "egfr": null,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "SAFE",
+      "rules": [],
+      "must_not_fire": ["R8"]
+    },
+    "label_source": "Label sitagliptin (Zydus, rev. 11/2026) bagian 2.2 dan 8.6: penyesuaian dosis bergantung pada eGFR; bila eGFR null, R8 tidak dapat dinilai dan tidak boleh diasumsikan eGFR 0 atau normal, sehingga eGFR dilaporkan sebagai data hilang."
+  },
+  {
+    "id": "TC-27",
+    "category": "missing_data",
+    "input": {
+      "conditions": ["LD", "T2DM"],
+      "drugs": ["Metformin"],
+      "egfr": 90.0,
+      "alt": null
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R9"],
+      "must_not_fire": ["R1", "R2"]
+    },
+    "label_source": "Label metformin (Aurobindo, rev. 07/2026) Boxed Warning, bagian 5.1, dan 8.7: penyakit hati sudah cukup menjadi dasar menghindari metformin (R9) meskipun ALT tidak diukur; ketiadaan nilai ALT tidak menghapus risiko tersebut."
+  },
+  {
+    "id": "TC-28",
+    "category": "hierarchy",
+    "input": {
+      "conditions": ["PUD", "OA"],
+      "drugs": ["Celecoxib"],
+      "egfr": 90.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R3"],
+      "must_not_fire": ["R4", "R5", "R6"]
+    },
+    "label_source": "Label ibuprofen (Strides, rev. 04/2021) Boxed Warning dan Warnings-Gastrointestinal Effects: risiko perdarahan dan ulserasi GI berlaku untuk NSAID termasuk inhibitor COX-2 selektif; Celecoxib adalah subkelas NSAID sehingga riwayat PUD memicu R3."
+  },
+  {
+    "id": "TC-29",
+    "category": "hierarchy",
+    "input": {
+      "conditions": ["CKD", "OA"],
+      "drugs": ["Celecoxib", "Lisinopril", "Hydrochlorothiazide"],
+      "egfr": 35.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R4", "R5"],
+      "must_not_fire": ["R3", "R6"]
+    },
+    "label_source": "KDIGO 2024 CKD Guideline Bab 4, label ibuprofen (Strides, rev. 04/2021) Warnings-Renal Effects, dan Lapi dkk. BMJ 2013;346:e8525: Celecoxib tetap NSAID melalui hierarki kelas sehingga memicu R4 pada CKD dan R5 bersama ACE inhibitor serta diuretik."
+  },
+  {
+    "id": "TC-30",
+    "category": "hierarchy",
+    "input": {
+      "conditions": ["HTN", "OA"],
+      "drugs": ["Valsartan", "Ibuprofen"],
+      "egfr": 60.0,
+      "alt": 25.0
+    },
+    "expected": {
+      "status": "CAUTION",
+      "rules": ["R6"],
+      "must_not_fire": ["R4", "R5"]
+    },
+    "label_source": "Label losartan (Lupin, rev. 06/2026) bagian 7.3 dan 5.3 serta label ibuprofen (Strides, rev. 04/2021) Drug Interactions-ACE-inhibitors: Valsartan termasuk kelas ARB/RAAS inhibitor; kombinasi RAAS inhibitor dengan NSAID tanpa diuretik memicu R6."
+  }
+]

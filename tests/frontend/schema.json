@@ -24,6 +24,11 @@
         "minLength": 1,
         "description": "Penjelasan singkat kasus (opsional, sesuai Kontrak 3 versi lengkap)."
       },
+      "demo_patient": {
+        "type": "string",
+        "enum": ["P01", "P02", "P03", "P04"],
+        "description": "Penanda opsional untuk empat pasien demo 01-04; ontology/build.py dapat memilih kasus bertanda ini."
+      },
       "input": {
         "type": "object",
         "additionalProperties": false,
@@ -65,13 +70,13 @@
           },
           "rules": {
             "type": "array",
-            "items": {"type": "string", "pattern": "^R[1-8]$"},
+            "items": {"type": "string", "pattern": "^R[1-9]$"},
             "uniqueItems": true,
             "description": "Aturan yang wajib muncul pada alert untuk input ini."
           },
           "must_not_fire": {
             "type": "array",
-            "items": {"type": "string", "pattern": "^R[1-8]$"},
+            "items": {"type": "string", "pattern": "^R[1-9]$"},
             "uniqueItems": true,
             "description": "Aturan yang tidak boleh muncul; dipakai untuk mengunci batas dan negasi."
           },

@@ -18,7 +18,7 @@ Evaluasi menjawab empat pertanyaan:
 
 1. Seberapa akurat sistem mengklasifikasikan resep menjadi `UNSAFE`,
    `CAUTION`, atau `SAFE` dibanding label yang diturunkan dari guideline?
-2. Aturan mana (R1–R8) yang paling sering menjadi false positive atau false
+2. Aturan mana (R1–R9) yang paling sering menjadi false positive atau false
    negative?
 3. Apakah sistem menangani kasus batas, kombinasi beberapa aturan, hierarki
    kelas obat, dan data laboratorium yang hilang (`null`) sesuai kontrak?
@@ -39,7 +39,7 @@ Label tidak diambil dari kode aturan atau dari keluaran sistem.
 | :--- | ---: | :--- |
 | positive | 8 | satu aturan harus terpicu |
 | negative | 4 | tidak ada aturan yang boleh terpicu |
-| boundary | 7 | mengunci ambang (29,9/30,0/45,0; ALT 120,0/120,1) |
+| boundary | 7 | mengunci ambang (29,9/30,0/45,0; ALT 120,0/120,1; sitagliptin 45,0/44,9) |
 | multi_rule | 5 | dua aturan atau lebih pada satu resep |
 | missing_data | 3 | lab `null` dan fallback kondisi |
 | hierarchy | 3 | Celecoxib harus dikenali sebagai NSAID |
@@ -47,13 +47,15 @@ Label tidak diambil dari kode aturan atau dari keluaran sistem.
 
 | Label status | Jumlah |
 | :--- | ---: |
-| UNSAFE | 15 |
-| CAUTION | 8 |
-| SAFE | 7 |
+| UNSAFE | 4 |
+| CAUTION | 16 |
+| SAFE | 10 |
 
-Cakupan aturan wajib: R1 (3 kasus), R2 (4), R3 (3), R4 (3), R5 (4), R6 (2),
-R7 (5), R8 (4). Setiap kasus juga menetapkan `must_not_fire` untuk menangkap
-aturan yang seharusnya tidak muncul, terutama pada kasus batas dan negatif.
+Cakupan aturan wajib: R1 (4 kasus), R2 (3), R3 (3), R4 (5), R5 (3), R6 (2),
+R7 (2), R8 (2), R9 (4). Setiap kasus juga menetapkan `must_not_fire` untuk
+menangkap aturan yang seharusnya tidak muncul, terutama pada kasus batas dan
+negatif. R9 diuji pada 4 kasus (TC-08, TC-17, TC-24, TC-27) sesuai ketentuan
+3–4 kasus R9.
 
 Contoh format satu kasus (TC-14):
 
@@ -61,9 +63,9 @@ Contoh format satu kasus (TC-14):
 {
   "id": "TC-14",
   "category": "boundary",
-  "input": {"conditions": ["T2DM"], "drugs": ["Metformin"], "egfr": 30.0, "alt": null},
-  "expected": {"status": "CAUTION", "rules": ["R2"], "must_not_fire": ["R1"]},
-  "label_source": "FDA Metformin prescribing information (2016): batas bawah rentang 30-44 inklusif..."
+  "input": {"conditions": ["T2DM"], "drugs": ["Metformin"], "egfr": 30.0, "alt": 25.0},
+  "expected": {"status": "CAUTION", "rules": ["R2"], "must_not_fire": ["R1", "R9"]},
+  "label_source": "Label metformin HCl ...: memulai metformin tidak dianjurkan pada eGFR 30-45..."
 }
 ```
 
@@ -156,6 +158,7 @@ $$
 | R6 | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] |
 | R7 | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] |
 | R8 | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] |
+| R9 | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] | [ … ] |
 
 **Latensi**
 
@@ -178,7 +181,7 @@ dari bagian “Kasus yang tidak sesuai” pada `results.md`.
 2. **False positive** — alert muncul pada kasus negatif. Periksa ambang
    (misalnya 30,0 vs 29,9), pencocokan kondisi, atau aturan yang terlalu luas.
 3. **Kesalahan batas** — satu nilai tepat di ambang salah masuk kelas.
-   Bandingkan TC-13/TC-14/TC-15 (metformin), TC-16/TC-17 (ALT), dan
+   Bandingkan TC-13/TC-14/TC-15 (metformin), TC-16/TC-17 (ALT/R9), dan
    TC-18/TC-19 (sitagliptin).
 4. **Kesalahan hierarki** — Celecoxib tidak dikenali sebagai NSAID, sehingga
    R3/R5/R6 tidak terpicu (TC-28–TC-30). Cek reasoner/klasifikasi kelas.
@@ -228,10 +231,11 @@ diperiksa ulang tanpa memanggil API lagi.
 
 ### 5.1 Kesimpulan
 
-1. Prototipe CDSS berhasil menghubungkan ontologi OWL 2, delapan aturan klinis
-   R1–R8, dan antarmuka satu halaman yang responsif. Pengguna dapat memasukkan
+1. Prototipe CDSS berhasil menghubungkan ontologi OWL 2, sembilan aturan klinis
+   R1–R9, dan antarmuka satu halaman yang responsif. Pengguna dapat memasukkan
    kondisi, obat, eGFR, dan ALT, lalu menerima status `UNSAFE`/`CAUTION`/`SAFE`
-   beserta alert, sumber, dan simulasi alternatif.
+   (alert `INFO` saja tetap `SAFE`) beserta alert, sumber, dan simulasi
+   alternatif.
 2. Evaluasi dilakukan dengan 30 kasus yang labelnya berasal dari guideline dan
    diperiksa silang oleh Role A, sehingga penilai tidak sama dengan penulis
    aturan. Pada konfigurasi yang diuji, sistem memperoleh akurasi [ … ],
@@ -255,7 +259,8 @@ diperiksa ulang tanpa memanggil API lagi.
   hanya anotasi. Evaluasi mengukur implementasi SPARQL, bukan reasoner SWRL.
 - Alternatif hanya disimulasikan dalam kelompok terapi yang sama dan belum
   memperhitungkan harga, ketersediaan, alergi, interaksi obat-obat lain, atau
-  preferensi pasien.
+  preferensi pasien; catatan `remaining_alerts` mengingatkan bahwa substitusi
+  belum tentu membuat seluruh resep aman.
 - Latensi diukur pada satu mesin pengembangan, bukan lingkungan produksi.
 
 ### 5.3 Saran

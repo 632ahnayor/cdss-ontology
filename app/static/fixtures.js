@@ -2,440 +2,781 @@
  * Fixture UI untuk pengembangan dan demo frontend.
  *
  * PENTING: berkas ini BUKAN sumber kebenaran klinis dan BUKAN mesin aturan.
- * - Katalog/aturan di bawah hanya salinan tampilan agar UI bisa dikembangkan
- *   sebelum Role B menyerahkan endpoint.
+ * - Katalog dan 9 aturan di bawah disalin dari GET /api/catalog dan
+ *   GET /api/rules (ontologi v2.1, R1-R9) agar UI bisa dikembangkan dan
+ *   didemokan lewat ?demo=1 tanpa backend.
  * - Saat backend aktif, app.js selalu memakai GET /api/catalog dan
- *   GET /api/rules; fixture ini tidak dipakai.
+ *   GET /api/rules; fixture ini tidak dipakai untuk inferensi.
  * - Skenario demo (?demo=1) mengembalikan respons statis yang sudah ditulis
  *   tangan. Tidak ada inferensi di frontend.
+ * - Empat pasien demo (P01-P04) memakai input dari tests/cases.json
+ *   (TC-09, TC-01, TC-19, TC-23) agar selaras dengan sumber data pasien.
  */
-(function () {
-  "use strict";
-
-  window.CDSS_FIXTURES = {
-    namespace: "http://www.semanticweb.org/cdss/ontology#",
-
-    catalog: {
-      drugs: [
-        { id: "Metformin", label: "Metformin", group: "Antidiabetes" },
-        { id: "Sitagliptin", label: "Sitagliptin", group: "Antidiabetes" },
-        { id: "Linagliptin", label: "Linagliptin", group: "Antidiabetes" },
-        { id: "Glimepiride", label: "Glimepiride", group: "Antidiabetes" },
-        { id: "Pioglitazone", label: "Pioglitazone", group: "Antidiabetes" },
-        { id: "Meloxicam", label: "Meloxicam", group: "NSAID" },
-        { id: "Celecoxib", label: "Celecoxib", group: "NSAID" },
-        { id: "Ibuprofen", label: "Ibuprofen", group: "NSAID" },
-        { id: "Diclofenac", label: "Diclofenac", group: "NSAID" },
-        { id: "Atenolol", label: "Atenolol", group: "Beta-blocker" },
-        { id: "Bisoprolol", label: "Bisoprolol", group: "Beta-blocker" },
-        { id: "Metoprolol", label: "Metoprolol", group: "Beta-blocker" },
-        { id: "Atorvastatin", label: "Atorvastatin", group: "Statin" },
-        { id: "Simvastatin", label: "Simvastatin", group: "Statin" },
-        { id: "Furosemide", label: "Furosemide", group: "Diuretik" },
-        { id: "Hydrochlorothiazide", label: "Hydrochlorothiazide", group: "Diuretik" },
-        { id: "Amlodipine", label: "Amlodipine", group: "Antihipertensi" },
-        { id: "Ramipril", label: "Ramipril", group: "Antihipertensi" },
-        { id: "Losartan", label: "Losartan", group: "Antihipertensi" },
-        { id: "Omeprazole", label: "Omeprazole", group: "Gastrointestinal" }
-      ],
-      conditions: [
-        { id: "CKD", label: "CKD", group: "Ginjal" },
-        { id: "T2DM", label: "T2DM", group: "Metabolik" },
-        { id: "PUD", label: "PUD", group: "Gastrointestinal" },
-        { id: "OA", label: "OA", group: "Muskuloskeletal" },
-        { id: "RA", label: "RA", group: "Muskuloskeletal" },
-        { id: "LiverDisease", label: "LiverDisease", group: "Hati" },
-        { id: "Hypertension", label: "Hypertension", group: "Kardiovaskular" }
-      ]
-    },
-
-    rules: [
+window.CDSS_FIXTURES = {
+  "namespace": "http://www.semanticweb.org/cdss/ontology#",
+  "catalog": {
+    "drugs": [
       {
-        id: "R1",
-        title: "Metformin with eGFR < 30",
-        severity: "CONTRAINDICATED",
-        description: "Metformin dikontraindikasikan bila eGFR di bawah 30 mL/min/1.73 m2.",
-        source: "FDA Metformin prescribing information (2016)"
+        "id": "Amlodipine",
+        "label": "Amlodipine",
+        "group": "Blood-pressure lowering"
       },
       {
-        id: "R2",
-        title: "Metformin with eGFR 30-44",
-        severity: "WARNING",
-        description: "Memulai metformin tidak dianjurkan dan dosis perlu dievaluasi pada eGFR 30-44.",
-        source: "FDA Metformin prescribing information (2016)"
+        "id": "Atenolol",
+        "label": "Atenolol",
+        "group": "Blood-pressure lowering"
       },
       {
-        id: "R3",
-        title: "NSAID with peptic ulcer disease",
-        severity: "CONTRAINDICATED",
-        description: "NSAID dihindari pada PUD aktif atau riwayat perdarahan gastrointestinal.",
-        source: "FDA NSAID labeling; ACG Clinical Guideline (2021)"
+        "id": "Celecoxib",
+        "label": "Celecoxib",
+        "group": "Pain / analgesia"
       },
       {
-        id: "R4",
-        title: "Atenolol with CKD or eGFR < 30",
-        severity: "WARNING",
-        description: "Atenolol diekskresikan melalui ginjal; dosis perlu disesuaikan pada CKD.",
-        source: "FDA Atenolol prescribing information"
+        "id": "Enalapril",
+        "label": "Enalapril",
+        "group": "Blood-pressure lowering"
       },
       {
-        id: "R5",
-        title: "NSAID + diuretic in CKD",
-        severity: "CONTRAINDICATED",
-        description: "NSAID bersama diuretik pada CKD meningkatkan risiko cedera ginjal akut.",
-        source: "KDIGO CKD Guideline (2012, diperbarui 2024)"
+        "id": "Furosemide",
+        "label": "Furosemide",
+        "group": "Blood-pressure lowering"
       },
       {
-        id: "R6",
-        title: "NSAID in CKD without diuretic",
-        severity: "WARNING",
-        description: "NSAID pada CKD tetap berisiko menurunkan GFR meskipun tanpa diuretik.",
-        source: "KDIGO CKD Guideline (2012, diperbarui 2024)"
+        "id": "Glibenclamide",
+        "label": "Glibenclamide (glyburide)",
+        "group": "Glucose lowering"
       },
       {
-        id: "R7",
-        title: "Statin with ALT > 120 or liver disease",
-        severity: "CONTRAINDICATED",
-        description: "Statin dikontraindikasikan pada penyakit hati aktif atau ALT > 3x ULN.",
-        source: "FDA Atorvastatin prescribing information"
+        "id": "Hydrochlorothiazide",
+        "label": "Hydrochlorothiazide",
+        "group": "Blood-pressure lowering"
       },
       {
-        id: "R8",
-        title: "Sitagliptin with eGFR < 45",
-        severity: "WARNING",
-        description: "Dosis sitagliptin perlu diturunkan bila eGFR di bawah 45 mL/min/1.73 m2.",
-        source: "FDA Sitagliptin prescribing information"
+        "id": "Ibuprofen",
+        "label": "Ibuprofen",
+        "group": "Pain / analgesia"
+      },
+      {
+        "id": "InsulinGlargine",
+        "label": "Insulin glargine",
+        "group": "Glucose lowering"
+      },
+      {
+        "id": "Ketoprofen",
+        "label": "Ketoprofen",
+        "group": "Pain / analgesia"
+      },
+      {
+        "id": "Linagliptin",
+        "label": "Linagliptin",
+        "group": "Glucose lowering"
+      },
+      {
+        "id": "Lisinopril",
+        "label": "Lisinopril",
+        "group": "Blood-pressure lowering"
+      },
+      {
+        "id": "Losartan",
+        "label": "Losartan",
+        "group": "Blood-pressure lowering"
+      },
+      {
+        "id": "Meloxicam",
+        "label": "Meloxicam",
+        "group": "Pain / analgesia"
+      },
+      {
+        "id": "Metformin",
+        "label": "Metformin",
+        "group": "Glucose lowering"
+      },
+      {
+        "id": "Naproxen",
+        "label": "Naproxen",
+        "group": "Pain / analgesia"
+      },
+      {
+        "id": "Omeprazole",
+        "label": "Omeprazole",
+        "group": "Gastroprotection"
+      },
+      {
+        "id": "Paracetamol",
+        "label": "Paracetamol (acetaminophen)",
+        "group": "Pain / analgesia"
+      },
+      {
+        "id": "Sitagliptin",
+        "label": "Sitagliptin",
+        "group": "Glucose lowering"
+      },
+      {
+        "id": "Valsartan",
+        "label": "Valsartan",
+        "group": "Blood-pressure lowering"
       }
     ],
-
-    /*
-     * Empat pasien demo untuk tombol muat cepat di form. Data ini harus
-     * disamakan dengan keluaran ontology/build.py (pasien 01-04) milik A.
-     * Tombol hanya mengisi form; tidak ada inferensi di frontend.
-     */
-    demoPatients: [
+    "conditions": [
       {
-        id: "P01",
-        label: "Pasien 01",
-        description: "SAFE — Metformin, eGFR 60",
-        input: { conditions: ["T2DM"], drugs: ["Metformin"], egfr: 60.0, alt: null }
+        "id": "CKD",
+        "label": "Chronic kidney disease",
+        "group": "Kidney disease"
       },
       {
-        id: "P02",
-        label: "Pasien 02",
-        description: "UNSAFE — R1 Metformin, eGFR 22",
-        input: { conditions: ["CKD", "T2DM"], drugs: ["Metformin"], egfr: 22.0, alt: null }
+        "id": "HTN",
+        "label": "Hypertension",
+        "group": "Cardiovascular disease"
       },
       {
-        id: "P03",
-        label: "Pasien 03",
-        description: "CAUTION — R8 Sitagliptin, eGFR 40",
-        input: { conditions: ["T2DM"], drugs: ["Sitagliptin"], egfr: 40.0, alt: null }
+        "id": "LD",
+        "label": "Liver disorder",
+        "group": "Liver disease"
       },
       {
-        id: "P04",
-        label: "Pasien 04",
-        description: "UNSAFE — R4 + R5, CKD dengan NSAID dan diuretik",
-        input: {
-          conditions: ["CKD"],
-          drugs: ["Atenolol", "Ibuprofen", "Hydrochlorothiazide"],
-          egfr: 35.0,
-          alt: null
-        }
-      }
-    ],
-
-    scenarios: [
-      {
-        id: "DEMO-1",
-        label: "Pasien 02, R1",
-        description: "UNSAFE — R1 Metformin dengan CKD dan eGFR 22.",
-        input: {
-          conditions: ["CKD", "T2DM"],
-          drugs: ["Metformin"],
-          egfr: 22.0,
-          alt: null
-        },
-        response: {
-          status: "UNSAFE",
-          alerts: [
-            {
-              rule: "R1",
-              severity: "CONTRAINDICATED",
-              drugs: ["Metformin"],
-              title: "Metformin with eGFR < 30",
-              rationale:
-                "Metformin terutama diekskresikan melalui ginjal. Pada eGFR di bawah 30, akumulasi meningkatkan risiko asidosis laktat.",
-              source: "FDA Metformin prescribing information (2016)"
-            }
-          ],
-          alternatives: [
-            {
-              replaces: "Metformin",
-              candidates: [
-                { drug: "Linagliptin", verdict: "SAFE", notes: [] },
-                { drug: "Sitagliptin", verdict: "SAFE_WITH_NOTE", notes: ["R8"] },
-                { drug: "InsulinGlargine", verdict: "SAFE", notes: [] }
-              ]
-            }
-          ],
-          missing_data: []
-        }
+        "id": "OA",
+        "label": "Osteoarthritis",
+        "group": "Musculoskeletal disease"
       },
       {
-        id: "DEMO-2",
-        label: "Metformin + Atorvastatin, eGFR 35, ALT 130",
-        description: "Dua aturan sekaligus; satu alternatif masih menyisakan alert lain.",
-        input: {
-          conditions: ["T2DM"],
-          drugs: ["Metformin", "Atorvastatin"],
-          egfr: 35.0,
-          alt: 130.0
-        },
-        response: {
-          status: "UNSAFE",
-          alerts: [
-            {
-              rule: "R7",
-              severity: "CONTRAINDICATED",
-              drugs: ["Atorvastatin"],
-              title: "Atorvastatin with ALT > 120",
-              rationale:
-                "ALT 130 U/L melewati ambang 3x ULN. Statin dihentikan dan evaluasi hati dilakukan sebelum melanjutkan.",
-              source: "FDA Atorvastatin prescribing information"
-            },
-            {
-              rule: "R2",
-              severity: "WARNING",
-              drugs: ["Metformin"],
-              title: "Metformin with eGFR 30-44",
-              rationale:
-                "eGFR 35 berada pada rentang 30-44. Metformin tidak dimulai; bila sudah dipakai, dosis ditinjau ulang.",
-              source: "FDA Metformin prescribing information (2016)"
-            }
-          ],
-          alternatives: [
-            {
-              replaces: "Metformin",
-              candidates: [
-                { drug: "Linagliptin", verdict: "SAFE", notes: [] },
-                { drug: "Sitagliptin", verdict: "SAFE_WITH_NOTE", notes: ["R8"] }
-              ]
-            },
-            {
-              replaces: "Atorvastatin",
-              candidates: [
-                { drug: "Simvastatin", verdict: "REJECTED", notes: ["R7"] }
-              ]
-            }
-          ],
-          missing_data: []
-        }
+        "id": "PUD",
+        "label": "Peptic ulcer disease",
+        "group": "Gastrointestinal disorder"
       },
       {
-        id: "DEMO-3",
-        label: "Meloxicam + Furosemide, CKD",
-        description: "Triple whammy ginjal dan kandidat sekelas yang tetap ditolak.",
-        input: {
-          conditions: ["CKD", "OA"],
-          drugs: ["Meloxicam", "Furosemide"],
-          egfr: 35.0,
-          alt: null
-        },
-        response: {
-          status: "UNSAFE",
-          alerts: [
-            {
-              rule: "R5",
-              severity: "CONTRAINDICATED",
-              drugs: ["Meloxicam", "Furosemide"],
-              title: "NSAID + diuretic in CKD",
-              rationale:
-                "Kombinasi NSAID dan diuretik pada CKD mengurangi perfusi ginjal dan meningkatkan risiko cedera ginjal akut.",
-              source: "KDIGO CKD Guideline (2012, diperbarui 2024)"
-            }
-          ],
-          alternatives: [
-            {
-              replaces: "Meloxicam",
-              candidates: [
-                { drug: "Celecoxib", verdict: "REJECTED", notes: ["R5"] }
-              ]
-            }
-          ],
-          missing_data: []
-        }
+        "id": "RA",
+        "label": "Rheumatoid arthritis",
+        "group": "Musculoskeletal disease"
       },
       {
-        id: "DEMO-4",
-        label: "Sitagliptin, eGFR 40",
-        description: "Peringatan dosis dengan alternatif yang tidak perlu penyesuaian.",
-        input: {
-          conditions: ["T2DM"],
-          drugs: ["Sitagliptin"],
-          egfr: 40.0,
-          alt: null
-        },
-        response: {
-          status: "CAUTION",
-          alerts: [
-            {
-              rule: "R8",
-              severity: "WARNING",
-              drugs: ["Sitagliptin"],
-              title: "Sitagliptin with eGFR < 45",
-              rationale:
-                "eGFR 40 berada di bawah 45. Dosis sitagliptin diturunkan menjadi 50 mg sekali sehari dan fungsi ginjal dipantau.",
-              source: "FDA Sitagliptin prescribing information"
-            }
-          ],
-          alternatives: [
-            {
-              replaces: "Sitagliptin",
-              candidates: [
-                { drug: "Linagliptin", verdict: "SAFE", notes: [] }
-              ]
-            }
-          ],
-          missing_data: []
-        }
-      },
-      {
-        id: "DEMO-7",
-        label: "Pasien 04, R4 + R5",
-        description: "Dua aturan sekaligus: Atenolol pada CKD dan NSAID + diuretik.",
-        input: {
-          conditions: ["CKD"],
-          drugs: ["Atenolol", "Ibuprofen", "Hydrochlorothiazide"],
-          egfr: 35.0,
-          alt: null
-        },
-        response: {
-          status: "UNSAFE",
-          alerts: [
-            {
-              rule: "R5",
-              severity: "CONTRAINDICATED",
-              drugs: ["Ibuprofen", "Hydrochlorothiazide"],
-              title: "NSAID + diuretic in CKD",
-              rationale:
-                "NSAID bersama diuretik pada CKD mengurangi perfusi ginjal dan meningkatkan risiko cedera ginjal akut.",
-              source: "KDIGO CKD Guideline (2012, diperbarui 2024)"
-            },
-            {
-              rule: "R4",
-              severity: "WARNING",
-              drugs: ["Atenolol"],
-              title: "Atenolol with CKD",
-              rationale:
-                "Atenolol diekskresikan melalui ginjal. Pada CKD dosis perlu diturunkan dan laju jantung dipantau.",
-              source: "FDA Atenolol prescribing information"
-            }
-          ],
-          alternatives: [
-            {
-              replaces: "Ibuprofen",
-              candidates: [
-                { drug: "Paracetamol", verdict: "SAFE", notes: [] },
-                { drug: "Celecoxib", verdict: "REJECTED", notes: ["R5"] }
-              ]
-            },
-            {
-              replaces: "Atenolol",
-              candidates: [
-                { drug: "Amlodipine", verdict: "SAFE", notes: [] }
-              ]
-            }
-          ],
-          missing_data: []
-        }
-      },
-      {
-        id: "DEMO-8",
-        label: "Pasien 02, eGFR tepat 30",
-        description: "Batas R1/R2: R1 tidak muncul, R2 muncul.",
-        input: {
-          conditions: ["CKD", "T2DM"],
-          drugs: ["Metformin"],
-          egfr: 30.0,
-          alt: null
-        },
-        response: {
-          status: "CAUTION",
-          alerts: [
-            {
-              rule: "R2",
-              severity: "WARNING",
-              drugs: ["Metformin"],
-              title: "Metformin with eGFR 30-44",
-              rationale:
-                "eGFR tepat 30 berada pada rentang 30-44. Metformin tidak dimulai; bila sudah dipakai, dosis ditinjau ulang.",
-              source: "FDA Metformin prescribing information (2016)"
-            }
-          ],
-          alternatives: [
-            {
-              replaces: "Metformin",
-              candidates: [
-                { drug: "Linagliptin", verdict: "SAFE", notes: [] },
-                { drug: "Sitagliptin", verdict: "SAFE_WITH_NOTE", notes: ["R8"] }
-              ]
-            }
-          ],
-          missing_data: []
-        }
-      },
-      {
-        id: "DEMO-9",
-        label: "Pasien 02, eGFR kosong",
-        description: "Null bukan nol: tidak ada R1/R2 palsu, data kurang dilaporkan.",
-        input: {
-          conditions: ["CKD", "T2DM"],
-          drugs: ["Metformin"],
-          egfr: null,
-          alt: null
-        },
-        response: {
-          status: "CAUTION",
-          alerts: [],
-          alternatives: [],
-          missing_data: ["egfr"]
-        }
-      },
-      {
-        id: "DEMO-5",
-        label: "Metformin, eGFR tidak tersedia",
-        description: "Null bukan nol: data yang hilang dilaporkan terpisah.",
-        input: {
-          conditions: ["T2DM"],
-          drugs: ["Metformin"],
-          egfr: null,
-          alt: null
-        },
-        response: {
-          status: "CAUTION",
-          alerts: [],
-          alternatives: [],
-          missing_data: ["egfr"]
-        }
-      },
-      {
-        id: "DEMO-6",
-        label: "Metformin, eGFR 60",
-        description: "Kasus aman tanpa alert.",
-        input: {
-          conditions: ["T2DM"],
-          drugs: ["Metformin"],
-          egfr: 60.0,
-          alt: null
-        },
-        response: {
-          status: "SAFE",
-          alerts: [],
-          alternatives: [],
-          missing_data: []
-        }
+        "id": "T2DM",
+        "label": "Type 2 diabetes mellitus",
+        "group": "Metabolic disease"
       }
     ]
-  };
-})();
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "title": "Metformin with eGFR < 30",
+      "severity": "CONTRAINDICATED",
+      "description": "Metformin is contraindicated in severe renal impairment (eGFR below 30 mL/min/1.73m2): metformin is renally excreted and accumulates, raising the risk of lactic acidosis.",
+      "source": "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): 4 Contraindications; 2.3 Renal Impairment; 8.6",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ Biguanide(?d) ^ hasEGFR(?p,?e) ^ swrlb:lessThan(?e,30) -> UnsafePrescription(?rx)"
+    },
+    {
+      "id": "R2",
+      "title": "Metformin with 30 <= eGFR < 45",
+      "severity": "WARNING",
+      "description": "Starting metformin is not recommended at eGFR 30-45; if already taking it and eGFR falls below 45, reassess benefit and risk. The system cannot tell new from continuing therapy, so both get one warning.",
+      "source": "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): 2.3 Renal Impairment; 5.1 Lactic Acidosis",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ Biguanide(?d) ^ hasEGFR(?p,?e) ^ swrlb:greaterThanOrEqual(?e,30) ^ swrlb:lessThan(?e,45) -> CautionPrescription(?rx)"
+    },
+    {
+      "id": "R3",
+      "title": "NSAID with peptic ulcer disease",
+      "severity": "WARNING",
+      "description": "NSAIDs, including COX-2 selective agents, raise the risk of GI bleeding, ulceration and perforation. With a history of peptic ulcer or GI bleeding, prescribe with extreme caution (more than 10-fold higher GI bleeding risk) and consider non-NSAID alternatives. Not a labeled contraindication.",
+      "source": "Ibuprofen tablets prescribing information (Strides Pharma; revised 04/2021; DailyMed setid 2313f7c3-7291-48c8-b455-7cd41716fdb8): Boxed Warning; Warnings - Gastrointestinal Effects",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ NSAID(?d) ^ hasCondition(?p,?c) ^ PepticUlcerDisease(?c) -> CautionPrescription(?rx)"
+    },
+    {
+      "id": "R4",
+      "title": "NSAID with CKD or eGFR < 30",
+      "severity": "WARNING",
+      "description": "NSAIDs reduce prostaglandin-dependent renal blood flow and can precipitate renal decompensation; not recommended in advanced renal disease. In CKD weigh benefit against harm and prefer non-nephrotoxic alternatives such as acetaminophen. Not a labeled contraindication.",
+      "source": "Ibuprofen tablets prescribing information (Strides; revised 04/2021): Warnings - Renal Effects; Precautions - Advanced Renal Disease. KDIGO 2024 CKD Guideline, Kidney Int 2024;105(4S):S117-S314, Chapter 4, Practice Points 4.1.1 and 4.1.3, Table 31",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ NSAID(?d) ^ hasCondition(?p,?c) ^ ChronicKidneyDisease(?c) -> CautionPrescription(?rx) ; second rule: ... ^ hasEGFR(?p,?e) ^ swrlb:lessThan(?e,30) -> CautionPrescription(?rx)"
+    },
+    {
+      "id": "R5",
+      "title": "Triple whammy: RAAS inhibitor + diuretic + NSAID",
+      "severity": "WARNING",
+      "description": "Concurrent ACE inhibitor or ARB, diuretic and NSAID is associated with a higher rate of acute kidney injury (rate ratio 1.31; 95% CI 1.12-1.53), highest in the first 30 days (1.82; 1.35-2.46). Vigilance and renal monitoring advised; not a contraindication.",
+      "source": "Lapi F et al. BMJ 2013;346:e8525 (nested case-control, 487,372 antihypertensive users). Losartan potassium tablets prescribing information (Lupin; revised 06/2026; DailyMed setid e5886220-43b7-46e1-9034-5242ba245bd1): 7.3 NSAIDs",
+      "swrl": "Prescription(?rx) ^ hasDrug(?rx,?a) ^ RAASInhibitor(?a) ^ hasDrug(?rx,?b) ^ Diuretic(?b) ^ hasDrug(?rx,?c) ^ NSAID(?c) -> CautionPrescription(?rx)"
+    },
+    {
+      "id": "R6",
+      "title": "RAAS inhibitor + NSAID without diuretic",
+      "severity": "WARNING",
+      "description": "NSAIDs can attenuate the antihypertensive effect of ACE inhibitors and ARBs and may worsen renal function in the elderly, volume-depleted or renally impaired; monitor blood pressure and renal function. Lapi 2013 found no significant AKI increase for this double combination, so the warning rests on labeling, not AKI epidemiology.",
+      "source": "Ibuprofen tablets prescribing information (Strides; revised 04/2021): Drug Interactions - ACE-inhibitors; Warnings - Renal Effects. Losartan potassium tablets prescribing information (Lupin; revised 06/2026): 7.3 NSAIDs; 5.3 Renal Function Deterioration",
+      "swrl": "Prescription(?rx) ^ hasDrug(?rx,?a) ^ RAASInhibitor(?a) ^ hasDrug(?rx,?c) ^ NSAID(?c) ^ [no Diuretic in ?rx - negation as failure, not expressible in SWRL] -> CautionPrescription(?rx)"
+    },
+    {
+      "id": "R7",
+      "title": "Paracetamol with liver disease or ALT > 120 U/L",
+      "severity": "WARNING",
+      "description": "Severe liver damage may occur above 4,000 mg per day, with other acetaminophen products or with heavy alcohol use; people with liver disease should ask a doctor before use. The ALT > 120 U/L trigger is a team assumption (3 x ULN of 40 U/L) to capture laboratory evidence of liver disease; it is not in the label.",
+      "source": "Acetaminophen 500 mg tablets OTC Drug Facts (Medline Industries; SPL 06/2026; DailyMed setid fc5e6f2a-e813-0666-e053-6394a90a66a7): Liver warning; Ask a doctor before use if the user has liver disease",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ NonNSAIDAnalgesic(?d) ^ hasALT(?p,?a) ^ swrlb:greaterThan(?a,120) -> CautionPrescription(?rx) ; second rule: ... ^ hasCondition(?p,?c) ^ LiverDisease(?c) -> CautionPrescription(?rx)"
+    },
+    {
+      "id": "R8",
+      "title": "Sitagliptin with eGFR < 45: dose adjustment",
+      "severity": "INFO",
+      "description": "Sitagliptin is mainly renally excreted (exposure about 2-fold at eGFR 30-45 and 4-fold in severe impairment): 50 mg daily at eGFR 30 to < 45, 25 mg daily below 30 including dialysis. Renal impairment is not a contraindication.",
+      "source": "Sitagliptin tablets prescribing information (Zydus Lifesciences; revised 11/2026; DailyMed setid e5ac97e8-3a0b-4750-8e3f-337412570746): 2.2 Renal Impairment; 8.6; 12.3",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ DPP4Inhibitor(?d) ^ sameAs(?d,Sitagliptin) ^ hasEGFR(?p,?e) ^ swrlb:lessThan(?e,45) -> DoseAdjustment(?rx)"
+    },
+    {
+      "id": "R9",
+      "title": "Metformin with liver disease or ALT > 120 U/L",
+      "severity": "WARNING",
+      "description": "Hepatic impairment reduces lactate clearance and has been associated with metformin-associated lactic acidosis; avoid metformin with clinical or laboratory evidence of hepatic disease. ALT > 120 U/L is the same team assumption as R7. Stated under Warnings and Use in Specific Populations, not Contraindications.",
+      "source": "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): Boxed Warning risk factors; 5.1 Lactic Acidosis - Hepatic impairment; 8.7 Hepatic Impairment",
+      "swrl": "Prescription(?rx) ^ forPatient(?rx,?p) ^ hasDrug(?rx,?d) ^ Biguanide(?d) ^ hasCondition(?p,?c) ^ LiverDisease(?c) -> CautionPrescription(?rx) ; second rule: ... ^ hasALT(?p,?a) ^ swrlb:greaterThan(?a,120) -> CautionPrescription(?rx)"
+    }
+  ],
+  "demoPatients": [
+    {
+      "id": "P01",
+      "label": "Pasien 01",
+      "description": "SAFE — TC-09: Metformin, eGFR 60, ALT 25",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": 60.0,
+        "alt": 25.0
+      }
+    },
+    {
+      "id": "P02",
+      "label": "Pasien 02",
+      "description": "UNSAFE (R1) — TC-01: CKD + T2DM, Metformin, eGFR 22",
+      "input": {
+        "conditions": [
+          "CKD",
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": 22.0,
+        "alt": 25.0
+      }
+    },
+    {
+      "id": "P03",
+      "label": "Pasien 03",
+      "description": "SAFE dengan R8 INFO — TC-19: Sitagliptin, eGFR 44,9",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Sitagliptin"
+        ],
+        "egfr": 44.9,
+        "alt": 25.0
+      }
+    },
+    {
+      "id": "P04",
+      "label": "Pasien 04",
+      "description": "CAUTION (R4 + R5) — TC-23: CKD, Lisinopril + HCTZ + Ibuprofen",
+      "input": {
+        "conditions": [
+          "CKD",
+          "HTN",
+          "RA"
+        ],
+        "drugs": [
+          "Lisinopril",
+          "Hydrochlorothiazide",
+          "Ibuprofen"
+        ],
+        "egfr": 42.0,
+        "alt": 25.0
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "DEMO-P01",
+      "label": "Pasien 01 (TC-09)",
+      "description": "SAFE — Metformin eGFR 60/ALT 25, tanpa alert.",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": 60.0,
+        "alt": 25.0
+      },
+      "response": {
+        "status": "SAFE",
+        "alerts": [],
+        "alternatives": [],
+        "missing_data": []
+      }
+    },
+    {
+      "id": "DEMO-P02",
+      "label": "Pasien 02 (TC-01)",
+      "description": "UNSAFE — R1 Metformin eGFR 22; alternatif sekelas.",
+      "input": {
+        "conditions": [
+          "CKD",
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": 22.0,
+        "alt": 25.0
+      },
+      "response": {
+        "status": "UNSAFE",
+        "alerts": [
+          {
+            "rule": "R1",
+            "severity": "CONTRAINDICATED",
+            "drugs": [
+              "Metformin"
+            ],
+            "title": "Metformin with eGFR < 30",
+            "rationale": "Metformin is contraindicated in severe renal impairment (eGFR below 30 mL/min/1.73m2): metformin is renally excreted and accumulates, raising the risk of lactic acidosis.",
+            "source": "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): 4 Contraindications; 2.3 Renal Impairment; 8.6"
+          }
+        ],
+        "alternatives": [
+          {
+            "replaces": "Metformin",
+            "candidates": [
+              {
+                "drug": "InsulinGlargine",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Linagliptin",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Sitagliptin",
+                "verdict": "SAFE_WITH_NOTE",
+                "notes": [
+                  "R8"
+                ]
+              }
+            ],
+            "remaining_alerts": []
+          }
+        ],
+        "missing_data": []
+      }
+    },
+    {
+      "id": "DEMO-P03",
+      "label": "Pasien 03 (TC-19)",
+      "description": "SAFE dengan R8 INFO — Sitagliptin eGFR 44,9; dosis perlu disesuaikan.",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Sitagliptin"
+        ],
+        "egfr": 44.9,
+        "alt": 25.0
+      },
+      "response": {
+        "status": "SAFE",
+        "alerts": [
+          {
+            "rule": "R8",
+            "severity": "INFO",
+            "drugs": [
+              "Sitagliptin"
+            ],
+            "title": "Sitagliptin with eGFR < 45: dose adjustment",
+            "rationale": "Sitagliptin is mainly renally excreted (exposure about 2-fold at eGFR 30-45 and 4-fold in severe impairment): 50 mg daily at eGFR 30 to < 45, 25 mg daily below 30 including dialysis. Renal impairment is not a contraindication.",
+            "source": "Sitagliptin tablets prescribing information (Zydus Lifesciences; revised 11/2026; DailyMed setid e5ac97e8-3a0b-4750-8e3f-337412570746): 2.2 Renal Impairment; 8.6; 12.3"
+          }
+        ],
+        "alternatives": [
+          {
+            "replaces": "Sitagliptin",
+            "candidates": [
+              {
+                "drug": "InsulinGlargine",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Linagliptin",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Metformin",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R2"
+                ]
+              }
+            ],
+            "remaining_alerts": []
+          }
+        ],
+        "missing_data": []
+      }
+    },
+    {
+      "id": "DEMO-P04",
+      "label": "Pasien 04 (TC-23)",
+      "description": "CAUTION — R4 + R5; alternatif dan sisa alert.",
+      "input": {
+        "conditions": [
+          "CKD",
+          "HTN",
+          "RA"
+        ],
+        "drugs": [
+          "Lisinopril",
+          "Hydrochlorothiazide",
+          "Ibuprofen"
+        ],
+        "egfr": 42.0,
+        "alt": 25.0
+      },
+      "response": {
+        "status": "CAUTION",
+        "alerts": [
+          {
+            "rule": "R4",
+            "severity": "WARNING",
+            "drugs": [
+              "Ibuprofen"
+            ],
+            "title": "NSAID with CKD or eGFR < 30",
+            "rationale": "NSAIDs reduce prostaglandin-dependent renal blood flow and can precipitate renal decompensation; not recommended in advanced renal disease. In CKD weigh benefit against harm and prefer non-nephrotoxic alternatives such as acetaminophen. Not a labeled contraindication.",
+            "source": "Ibuprofen tablets prescribing information (Strides; revised 04/2021): Warnings - Renal Effects; Precautions - Advanced Renal Disease. KDIGO 2024 CKD Guideline, Kidney Int 2024;105(4S):S117-S314, Chapter 4, Practice Points 4.1.1 and 4.1.3, Table 31"
+          },
+          {
+            "rule": "R5",
+            "severity": "WARNING",
+            "drugs": [
+              "Lisinopril",
+              "Hydrochlorothiazide",
+              "Ibuprofen"
+            ],
+            "title": "Triple whammy: RAAS inhibitor + diuretic + NSAID",
+            "rationale": "Concurrent ACE inhibitor or ARB, diuretic and NSAID is associated with a higher rate of acute kidney injury (rate ratio 1.31; 95% CI 1.12-1.53), highest in the first 30 days (1.82; 1.35-2.46). Vigilance and renal monitoring advised; not a contraindication.",
+            "source": "Lapi F et al. BMJ 2013;346:e8525 (nested case-control, 487,372 antihypertensive users). Losartan potassium tablets prescribing information (Lupin; revised 06/2026; DailyMed setid e5886220-43b7-46e1-9034-5242ba245bd1): 7.3 NSAIDs"
+          }
+        ],
+        "alternatives": [
+          {
+            "replaces": "Lisinopril",
+            "candidates": [
+              {
+                "drug": "Amlodipine",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Furosemide",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Enalapril",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R5"
+                ]
+              },
+              {
+                "drug": "Losartan",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R5"
+                ]
+              },
+              {
+                "drug": "Valsartan",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R5"
+                ]
+              }
+            ],
+            "remaining_alerts": [
+              {
+                "rule": "R4",
+                "drugs": [
+                  "Ibuprofen"
+                ]
+              }
+            ]
+          },
+          {
+            "replaces": "Hydrochlorothiazide",
+            "candidates": [
+              {
+                "drug": "Amlodipine",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Enalapril",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R6"
+                ]
+              },
+              {
+                "drug": "Furosemide",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R5"
+                ]
+              },
+              {
+                "drug": "Losartan",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R6"
+                ]
+              },
+              {
+                "drug": "Valsartan",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R6"
+                ]
+              }
+            ],
+            "remaining_alerts": [
+              {
+                "rule": "R4",
+                "drugs": [
+                  "Ibuprofen"
+                ]
+              },
+              {
+                "rule": "R6",
+                "drugs": [
+                  "Lisinopril",
+                  "Ibuprofen"
+                ]
+              }
+            ]
+          },
+          {
+            "replaces": "Ibuprofen",
+            "candidates": [
+              {
+                "drug": "Paracetamol",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Celecoxib",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R4",
+                  "R5"
+                ]
+              },
+              {
+                "drug": "Ketoprofen",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R4",
+                  "R5"
+                ]
+              },
+              {
+                "drug": "Meloxicam",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R4",
+                  "R5"
+                ]
+              },
+              {
+                "drug": "Naproxen",
+                "verdict": "REJECTED",
+                "notes": [
+                  "R4",
+                  "R5"
+                ]
+              }
+            ],
+            "remaining_alerts": []
+          }
+        ],
+        "missing_data": []
+      }
+    },
+    {
+      "id": "DEMO-B30",
+      "label": "Batas eGFR 30 (TC-14)",
+      "description": "CAUTION — R2 muncul, R1 tidak.",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": 30.0,
+        "alt": 25.0
+      },
+      "response": {
+        "status": "CAUTION",
+        "alerts": [
+          {
+            "rule": "R2",
+            "severity": "WARNING",
+            "drugs": [
+              "Metformin"
+            ],
+            "title": "Metformin with 30 <= eGFR < 45",
+            "rationale": "Starting metformin is not recommended at eGFR 30-45; if already taking it and eGFR falls below 45, reassess benefit and risk. The system cannot tell new from continuing therapy, so both get one warning.",
+            "source": "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): 2.3 Renal Impairment; 5.1 Lactic Acidosis"
+          }
+        ],
+        "alternatives": [
+          {
+            "replaces": "Metformin",
+            "candidates": [
+              {
+                "drug": "InsulinGlargine",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Linagliptin",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Sitagliptin",
+                "verdict": "SAFE_WITH_NOTE",
+                "notes": [
+                  "R8"
+                ]
+              }
+            ],
+            "remaining_alerts": []
+          }
+        ],
+        "missing_data": []
+      }
+    },
+    {
+      "id": "DEMO-MISS-EGFR",
+      "label": "Pasien 02 tanpa eGFR",
+      "description": "Null bukan nol: missing_data egfr, status SAFE.",
+      "input": {
+        "conditions": [
+          "CKD",
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": null,
+        "alt": 25.0
+      },
+      "response": {
+        "status": "SAFE",
+        "alerts": [],
+        "alternatives": [],
+        "missing_data": [
+          "egfr"
+        ]
+      }
+    },
+    {
+      "id": "DEMO-MISS-BOTH",
+      "label": "Metformin, lab kosong (TC-25)",
+      "description": "Tanpa eGFR dan ALT: missing_data keduanya.",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": null,
+        "alt": null
+      },
+      "response": {
+        "status": "SAFE",
+        "alerts": [],
+        "alternatives": [],
+        "missing_data": [
+          "egfr",
+          "alt"
+        ]
+      }
+    },
+    {
+      "id": "DEMO-R9",
+      "label": "R9 Metformin + ALT 120,1 (TC-17)",
+      "description": "CAUTION — R9 WARNING; ALT di atas 120.",
+      "input": {
+        "conditions": [
+          "T2DM"
+        ],
+        "drugs": [
+          "Metformin"
+        ],
+        "egfr": 90.0,
+        "alt": 120.1
+      },
+      "response": {
+        "status": "CAUTION",
+        "alerts": [
+          {
+            "rule": "R9",
+            "severity": "WARNING",
+            "drugs": [
+              "Metformin"
+            ],
+            "title": "Metformin with liver disease or ALT > 120 U/L",
+            "rationale": "Hepatic impairment reduces lactate clearance and has been associated with metformin-associated lactic acidosis; avoid metformin with clinical or laboratory evidence of hepatic disease. ALT > 120 U/L is the same team assumption as R7. Stated under Warnings and Use in Specific Populations, not Contraindications.",
+            "source": "Metformin hydrochloride tablets, film coated, prescribing information (Aurobindo Pharma; revised 07/2026; marketed since 2005; DailyMed setid 4ac6d01a-af26-44e7-ae2e-3618de0080aa): Boxed Warning risk factors; 5.1 Lactic Acidosis - Hepatic impairment; 8.7 Hepatic Impairment"
+          }
+        ],
+        "alternatives": [
+          {
+            "replaces": "Metformin",
+            "candidates": [
+              {
+                "drug": "InsulinGlargine",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Linagliptin",
+                "verdict": "SAFE",
+                "notes": []
+              },
+              {
+                "drug": "Sitagliptin",
+                "verdict": "SAFE",
+                "notes": []
+              }
+            ],
+            "remaining_alerts": []
+          }
+        ],
+        "missing_data": []
+      }
+    }
+  ]
+};
