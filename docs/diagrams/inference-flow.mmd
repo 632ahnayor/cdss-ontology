@@ -1,0 +1,17 @@
+flowchart TD
+    Start[Request]
+    Validate[Validasi ID dan skema]
+    Copy[Salin graf dasar terinferensi]
+    Add[Tambah pasien, resep, obat, kondisi, lab]
+    Rules[SPARQL UPDATE R1-R9]
+    Alerts[Kumpulkan dan urutkan alert]
+    Missing[Hitung missing_data]
+    Loop{Ada obat terlibat alert?}
+    Remove[Hapus alert dan ganti obat]
+    Candidate[Evaluasi kandidat]
+    Output[Susun status dan respons]
+
+    Start --> Validate --> Copy --> Add --> Rules --> Alerts --> Missing
+    Missing --> Loop
+    Loop -->|Ya| Remove --> Candidate --> Loop
+    Loop -->|Tidak| Output
